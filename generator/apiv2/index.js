@@ -139,7 +139,6 @@ function parseArgName(argname) {
     case 'private':
       return '_private';
     case 'new':
-      console.log(argname);
       return '_new';
     default:
       return argname;
