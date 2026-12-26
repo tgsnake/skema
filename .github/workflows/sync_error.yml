@@ -5,22 +5,22 @@ on:
     - cron: '0 0 1 * *'
 jobs:
   sync-tl:
-    name: Setup NodeJS
+    name: Setup Bun
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: '22.x'
+          bun-version: 'latest'
       - name: Sync error references
         run: |
-          yarn config set enableImmutableInstalls false
-          yarn install
-          node ./generator/sync-error/index.js
-          yarn build:error
-          yarn build:api
-          yarn build
-          yarn prettier
+          bun install
+          bun run ./generator/sync-error/index.js
+          bun run build:error
+          bun run build:api
+          bun fmt
+          bun lint
+          bun run build
           git config user.email github-actions[bot]@users.noreply.github.com
           git config user.name github-actions[bot]
           git pull origin master

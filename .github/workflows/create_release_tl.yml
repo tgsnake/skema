@@ -16,20 +16,26 @@ jobs:
           node-version: '22.x'
           registry-url: 'https://registry.npmjs.org/'
 
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 'latest'
+
       - name: Install dependencies
-        run: |
-          yarn config set enableImmutableInstalls false
-          yarn install
+        run: bun install
+
       - name: Update version
         run: |
           npm version minor --no-git-tag-version
-          yarn build:jsr
+          bun run build:jsr
       - name: Build package
         run: |
-          yarn build:api
-          yarn build
-          yarn prettier
-          npm pack
+          bun run build:api
+          bun run build:error
+          bun fmt
+          bun lint
+          bun run build
+          bun pm pack
       - name: Push changes
         run: |
           PACKAGE_VERSION=$(node -p "require('./package.json').version")

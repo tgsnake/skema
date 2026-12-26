@@ -9,41 +9,50 @@ on:
       - master
 
 jobs:
-  node-build:
+  bun-build:
     name: Building package for NodeJs and Bun
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: '22.x'
-      - run: yarn config set enableImmutableInstalls false
-      - run: yarn install
-      - run: yarn build:api
-      - run: yarn build
+          bun-version: 'latest'
+      - run: |
+          bun install
+          bun run build:api
+          bun run build:error
+          bun fmt
+          bun lint
+          bun run build
   browser-build:
     name: Building package for Browser
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: '22.x'
-      - run: yarn config set enableImmutableInstalls false
-      - run: yarn install
-      - run: yarn build:api
-      - run: yarn add buffer browserify-zlib @tgsnake/bytesio@browser @tgsnake/log@browser
-      - run: node ./generator/build_browser/index.js
-      - run: yarn build
+          bun-version: 'latest'
+      - run: |
+          bun install
+          bun add buffer browserify-zlib @tgsnake/bytesio@browser @tgsnake/log@browser
+          bun run ./generator/build_browser/index.js
+          bun run build:api
+          bun run build:error
+          bun fmt
+          bun lint
+          bun run build
   jsr-build:
     name: Building package for JSR
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: '22.x'
-      - run: yarn install
-      - run: yarn install
-      - run: yarn build:api
-      - run: yarn dlx jsr publish --dry-run --allow-dirty
+          bun-version: 'latest'
+      - run: |
+          bun install
+          bun run build:api
+          bun run build:error
+          bun fmt
+          bun lint
+          bunx jsr publish --dry-run --allow-dirty

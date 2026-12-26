@@ -1,0 +1,27 @@
+[fmt]
+semi = true
+singleQuote = true
+printWidth = 100
+tabWidth = 2
+useTabs = false
+bracketSpacing = true
+endOfLine = "crlf"
+proseWrap = "never"
+ignorePatterns = [".prettierignore"]
+
+
+[lint.rules]
+# Recommended rules currently triggered by this project's source code.
+"@typescript-eslint/ban-ts-comment" = "error"
+"@typescript-eslint/no-explicit-any" = "warn"
+"no-case-declarations" = "error"
+"no-unreachable" = "error"
+"no-unused-vars" = "error"
+"no-useless-escape" = "error"
+"prefer-const" = "error"
+
+[lint.categories]
+correctness = "warn"
+suspicious = "warn"
+perf = "warn"
+style = "warn"

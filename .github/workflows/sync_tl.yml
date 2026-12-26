@@ -10,19 +10,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: '22.x'
+          bun-version: 'latest'
       - name: Sync TLSchema
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
         run: |
-          yarn config set enableImmutableInstalls false
-          yarn install
-          yarn build:sync
-          yarn build:api
-          yarn build
-          yarn prettier
+          bun install
+          bun run build:sync
+          bun run build:api
+          bun run build:error
+          bun fmt
+          bun lint
+          bun run build
           git config user.email github-actions[bot]@users.noreply.github.com
           git config user.name github-actions[bot]
           git pull origin master

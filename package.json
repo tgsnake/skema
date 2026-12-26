@@ -5,7 +5,7 @@
   "main": "dist/mod.js",
   "types": "dist/mod.d.ts",
   "type": "module",
-  "packageManager": "yarn@4.18.1",
+  "packageManager": "bun@1.5.0",
   "homepage": "https://tgsnake.js.org",
   "keywords": [
     "tgsnake",
@@ -29,17 +29,14 @@
   },
   "scripts": {
     "build": "tsc",
-    "build:api": "node ./generator/apiv2",
-    "build:sync": "node ./generator/sync-tl",
-    "build:error": "node ./generator/error",
-    "build:jsr": "node ./generator/jsr_version/index.js",
-    "prepare": "yarn build",
-    "prettier": "NODE_OPTIONS=--max_old_space_size=4096 prettier --ignore-path .prettierignore -w ."
+    "build:api": "bun ./generator/apiv2",
+    "build:sync": "bun ./generator/sync-tl",
+    "build:error": "bun ./generator/error",
+    "build:jsr": "bun ./generator/jsr_version/index.js"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.11",
-    "prettier": "^3.10.1",
     "typescript": "^7.0.2"
   },
   "dependencies": {
