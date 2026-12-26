@@ -1,15 +1,16 @@
 /**
- * tgsnake - Telegram MTProto library for javascript or typescript.
- * Copyright (C) 2026 tgsnake <https://github.com/tgsnake>
+ * Tgsnake - Telegram MTProto library for javascript or typescript. Copyright (C) 2026 tgsnake
+ * [https://github.com/tgsnake](https://github.com/tgsnake)
  *
  * THIS FILE IS PART OF TGSNAKE
  *
- * tgsnake is a free software: you can redistribute it and/or modify
- * it under the terms of the MIT License as published.
+ * Tgsnake is a free software: you can redistribute it and/or modify it under the terms of the MIT
+ * License as published.
  */
 
+import type { BytesIO } from '../../../deps.js';
+import { Buffer } from '../../../deps.js';
 import { TLObject } from '../TLObject.js';
-import { BytesIO, Buffer } from '../../../deps.js';
 
 /**
  * Represents the false boolean constructor in the Telegram MTProto schema.
@@ -17,21 +18,17 @@ import { BytesIO, Buffer } from '../../../deps.js';
  * @extends TLObject
  */
 export class BoolFalse extends TLObject {
-  /**
-   * Unique Class ID representing `BoolFalse` (0xbc799737).
-   */
-  static ID: number = 0xbc799737;
+  /** Unique Class ID representing `BoolFalse` (0xbc799737). */
+  static ID = 0xbc_79_97_37;
 
-  /**
-   * The underlying native boolean value representation.
-   */
-  static value: boolean = false;
+  /** The underlying native boolean value representation. */
+  static value = false;
 
   /**
    * Serializes the `BoolFalse` class ID into a 4-byte buffer (little-endian).
    *
-   * @override
    * @returns A Buffer containing the serialized Class ID.
+   * @override
    */
   static override write(): Buffer {
     const buff = Buffer.alloc(4);
@@ -46,7 +43,7 @@ export class BoolFalse extends TLObject {
    * @param _arg - Unused arguments.
    * @returns A promise resolving to `false`.
    */
-  static override async read(_data: BytesIO, ..._arg: Array<any>): Promise<boolean> {
+  static override async read(_data: BytesIO, ..._arg: any[]): Promise<boolean> {
     return BoolFalse.value;
   }
 }
@@ -57,21 +54,17 @@ export class BoolFalse extends TLObject {
  * @extends BoolFalse
  */
 export class BoolTrue extends BoolFalse {
-  /**
-   * Unique Class ID representing `BoolTrue` (0x997275b5).
-   */
-  static override ID: number = 0x997275b5;
+  /** Unique Class ID representing `BoolTrue` (0x997275b5). */
+  static override ID = 0x99_72_75_b5;
 
-  /**
-   * The underlying native boolean value representation.
-   */
-  static override value: boolean = true;
+  /** The underlying native boolean value representation. */
+  static override value = true;
 
   /**
    * Serializes the `BoolTrue` class ID into a 4-byte buffer (little-endian).
    *
-   * @override
    * @returns A Buffer containing the serialized Class ID.
+   * @override
    */
   static override write(): Buffer {
     const buff = Buffer.alloc(4);
@@ -86,7 +79,7 @@ export class BoolTrue extends BoolFalse {
    * @param _arg - Unused arguments.
    * @returns A promise resolving to `true`.
    */
-  static override async read(_data: BytesIO, ..._arg: Array<any>): Promise<boolean> {
+  static override async read(_data: BytesIO, ..._arg: any[]): Promise<boolean> {
     return BoolTrue.value;
   }
 }
@@ -95,19 +88,20 @@ export class BoolTrue extends BoolFalse {
  * Dynamic dispatcher class representing MTProto abstract boolean values.
  *
  * @remarks
- * In MTProto, boolean values are represented as explicit class instances (`BoolTrue` or `BoolFalse`)
- * rather than raw bits or primitive bytes. This class coordinates dynamic serialization and
- * deserialization between native JavaScript boolean values (`true`/`false`) and the corresponding MTProto constructors.
+ *   In MTProto, boolean values are represented as explicit class instances (`BoolTrue` or
+ *   `BoolFalse`) rather than raw bits or primitive bytes. This class coordinates dynamic
+ *   serialization and deserialization between native JavaScript boolean values (`true`/`false`) and
+ *   the corresponding MTProto constructors.
+ * @example
+ *   ```typescript
+ *   const buffer = Bool.write(true); // Serializes `true` to a Buffer using BoolTrue
+ *   const val = await Bool.read(bytesIO); // Deserializes from stream to native boolean
+ *   ```
  *
  * @extends TLObject
- * @example
- * ```typescript
- * const buffer = Bool.write(true); // Serializes `true` to a Buffer using BoolTrue
- * const val = await Bool.read(bytesIO); // Deserializes from stream to native boolean
- * ```
  */
 export class Bool extends TLObject {
-  override className: string = 'Bool';
+  override className = 'Bool';
 
   /**
    * Serializes a native JS boolean value into a Buffer using the appropriate constructor.
@@ -120,13 +114,14 @@ export class Bool extends TLObject {
   }
 
   /**
-   * Reads a 32-bit boolean constructor identifier from the stream and resolves it to a native boolean.
+   * Reads a 32-bit boolean constructor identifier from the stream and resolves it to a native
+   * boolean.
    *
    * @param data - The `BytesIO` stream to read from.
    * @param _arg - Unused arguments.
    * @returns A promise resolving to the decoded boolean value.
    */
-  static override async read(data: BytesIO, ..._arg: Array<any>): Promise<boolean> {
+  static override async read(data: BytesIO, ..._arg: any[]): Promise<boolean> {
     return data.readUInt32LE(4) === BoolTrue.ID;
   }
 }

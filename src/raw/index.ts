@@ -1,20 +1,21 @@
 /**
- * tgsnake - Telegram MTProto library for javascript or typescript.
- * Copyright (C) 2026 tgsnake <https://github.com/tgsnake>
+ * Tgsnake - Telegram MTProto library for javascript or typescript. Copyright (C) 2026 tgsnake
+ * [https://github.com/tgsnake](https://github.com/tgsnake)
  *
  * THIS FILE IS PART OF TGSNAKE
  *
- * tgsnake is a free software: you can redistribute it and/or modify
- * it under the terms of the MIT License as published.
+ * Tgsnake is a free software: you can redistribute it and/or modify it under the terms of the MIT
+ * License as published.
  */
 
 /**
- * Main exports for compiled TLObjects, zlib packer, MTProto envelopes,
- * and decrypted secret chat message containers.
+ * Main exports for compiled TLObjects, zlib packer, MTProto envelopes, and decrypted secret chat
+ * message containers.
  */
 
 import * as Raw from './class/Raw.js';
 import { setRaw } from './core/TLObject.js';
+
 setRaw(Raw);
 
 export { Raw };

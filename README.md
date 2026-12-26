@@ -82,7 +82,7 @@ console.log(sendMessageRequest.className); // "messages.SendMessage"
 Skema includes robust exceptions mapping Telegram errors to digestible error classes.
 
 ```ts
-import { RPCError, Exceptions } from '@tgsnake/skema';
+import { Exceptions, RPCError } from '@tgsnake/skema';
 
 try {
   // E.g., MTProto request execution logic...

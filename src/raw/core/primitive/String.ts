@@ -1,24 +1,24 @@
 /**
- * tgsnake - Telegram MTProto library for javascript or typescript.
- * Copyright (C) 2026 tgsnake <https://github.com/tgsnake>
+ * Tgsnake - Telegram MTProto library for javascript or typescript. Copyright (C) 2026 tgsnake
+ * [https://github.com/tgsnake](https://github.com/tgsnake)
  *
  * THIS FILE IS PART OF TGSNAKE
  *
- * tgsnake is a free software: you can redistribute it and/or modify
- * it under the terms of the MIT License as published.
+ * Tgsnake is a free software: you can redistribute it and/or modify it under the terms of the MIT
+ * License as published.
  */
 
+import type { BytesIO } from '../../../deps.js';
+import { Buffer } from '../../../deps.js';
 import { TLObject } from '../TLObject.js';
-import { BytesIO, Buffer } from '../../../deps.js';
 import { Bytes } from './Bytes.js';
 
 /**
  * Serializer and deserializer for UTF-8 encoded strings.
  *
  * @remarks
- * In MTProto, strings are treated as standard UTF-8 text and are packed/aligned using
- * the same length-prefix and padding logic as the {@link Bytes} primitive class.
- *
+ *   In MTProto, strings are treated as standard UTF-8 text and are packed/aligned using the same
+ *   length-prefix and padding logic as the {@link Bytes} primitive class.
  * @extends TLObject
  */
 export class String extends TLObject {
@@ -29,7 +29,7 @@ export class String extends TLObject {
    * @returns A Buffer containing the encoded string.
    */
   static override write(value: string): Buffer {
-    return Bytes.write(Buffer.from(value, 'utf8')) as unknown as Buffer;
+    return Bytes.write(Buffer.from(value, 'utf8'));
   }
 
   /**
@@ -39,7 +39,7 @@ export class String extends TLObject {
    * @param _args - Unused additional parameters.
    * @returns A promise resolving to the decoded native JavaScript string.
    */
-  static override async read(data: BytesIO, ..._args: Array<any>): Promise<string> {
+  static override async read(data: BytesIO, ..._args: any[]): Promise<string> {
     return (await Bytes.read(data)).toString('utf8');
   }
 }

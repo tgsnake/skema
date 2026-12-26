@@ -7,11 +7,16 @@ useTabs = false
 bracketSpacing = true
 endOfLine = "crlf"
 proseWrap = "never"
+sortImports = true
+sortPackageJson = true
+jsdoc = true
 ignorePatterns = [".prettierignore"]
 
+[lint]
+typeAware = true
+ignorePatterns = ["generator/"]
 
 [lint.rules]
-# Recommended rules currently triggered by this project's source code.
 "@typescript-eslint/ban-ts-comment" = "error"
 "@typescript-eslint/no-explicit-any" = "warn"
 "no-case-declarations" = "error"
@@ -19,6 +24,7 @@ ignorePatterns = [".prettierignore"]
 "no-unused-vars" = "error"
 "no-useless-escape" = "error"
 "prefer-const" = "error"
+"import/no-named-export" = "off"
 
 [lint.categories]
 correctness = "warn"

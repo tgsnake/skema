@@ -1,27 +1,29 @@
 /**
- * tgsnake - Telegram MTProto library for javascript or typescript.
- * Copyright (C) 2026 tgsnake <https://github.com/tgsnake>
+ * Tgsnake - Telegram MTProto library for javascript or typescript. Copyright (C) 2026 tgsnake
+ * [https://github.com/tgsnake](https://github.com/tgsnake)
  *
  * THIS FILE IS PART OF TGSNAKE
  *
- * tgsnake is a free software: you can redistribute it and/or modify
- * it under the terms of the MIT License as published.
+ * Tgsnake is a free software: you can redistribute it and/or modify it under the terms of the MIT
+ * License as published.
  */
 
+import type { BytesIO } from '../../../deps.js';
+import { Buffer } from '../../../deps.js';
+import { bigintToBuffer, bufferToBigint, mod } from '../../../helpers.js';
 import { TLObject } from '../TLObject.js';
-import { BytesIO, Buffer } from '../../../deps.js';
-import { bufferToBigint, bigintToBuffer, mod } from '../../../helpers.js';
 
 /**
  * Serializer and deserializer for raw, variable-length byte arrays.
  *
  * @remarks
- * In MTProto, raw byte arrays are serialized with a custom length-prefix scheme:
- * - If the array is 253 bytes or shorter:
+ *   In MTProto, raw byte arrays are serialized with a custom length-prefix scheme:
+ *
+ *   - If the array is 253 bytes or shorter:
  *   - The first byte contains the exact length.
  *   - Followed by the raw payload bytes.
  *   - Followed by `0-3` padding bytes to align the entire block to a 4-byte boundary.
- * - If the array is longer than 253 bytes:
+ *   - If the array is longer than 253 bytes:
  *   - The first byte is written as exactly `254` (0xfe).
  *   - The next 3 bytes contain the little-endian length.
  *   - Followed by the raw payload bytes.
@@ -39,17 +41,13 @@ export class Bytes extends TLObject {
   static override write(value: Buffer): Buffer {
     const length = Buffer.byteLength(value);
     if (length <= 253) {
-      return Buffer.concat([
-        Buffer.from([length]) as unknown as Uint8Array,
-        value as unknown as Uint8Array,
-        Buffer.alloc(mod(-(length + 1), 4)) as unknown as Uint8Array,
-      ]);
+      return Buffer.concat([Buffer.from([length]), value, Buffer.alloc(mod(-(length + 1), 4))]);
     } else {
       return Buffer.concat([
-        Buffer.from([254]) as unknown as Uint8Array,
-        bigintToBuffer(BigInt(length), 3) as unknown as Uint8Array,
-        value as unknown as Uint8Array,
-        Buffer.alloc(mod(-length, 4)) as unknown as Uint8Array,
+        Buffer.from([254]),
+        bigintToBuffer(BigInt(length), 3),
+        value,
+        Buffer.alloc(mod(-length, 4)),
       ]);
     }
   }
@@ -61,7 +59,7 @@ export class Bytes extends TLObject {
    * @param _args - Unused additional parameters.
    * @returns A promise resolving to the decoded Node.js Buffer.
    */
-  static override async read(data: BytesIO, ..._args: Array<any>): Promise<Buffer> {
+  static override async read(data: BytesIO, ..._args: any[]): Promise<Buffer> {
     const lenPrefix = data.read(1);
     if (Buffer.byteLength(lenPrefix) !== 1) {
       throw new Error('Unexpected EOF while reading Bytes length prefix');
@@ -74,8 +72,8 @@ export class Bytes extends TLObject {
           `Unexpected EOF: expected ${length} bytes, received ${Buffer.byteLength(x)}`,
         );
       }
-      const padding = mod(-(length + 1), 4);
-      const pad = data.read(padding);
+      const padding = mod(-(length + 1), 4),
+        pad = data.read(padding);
       if (Buffer.byteLength(pad) !== padding) {
         throw new Error(`Unexpected EOF while reading ${padding} padding bytes`);
       }
@@ -92,8 +90,8 @@ export class Bytes extends TLObject {
           `Unexpected EOF: expected ${length} bytes, received ${Buffer.byteLength(x)}`,
         );
       }
-      const padding = mod(-length, 4);
-      const pad = data.read(padding);
+      const padding = mod(-length, 4),
+        pad = data.read(padding);
       if (Buffer.byteLength(pad) !== padding) {
         throw new Error(`Unexpected EOF while reading ${padding} padding bytes`);
       }

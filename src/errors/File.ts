@@ -1,11 +1,11 @@
 /**
- * tgsnake - Telegram MTProto library for javascript or typescript.
- * Copyright (C) 2026 tgsnake <https://github.com/tgsnake>
+ * Tgsnake - Telegram MTProto library for javascript or typescript. Copyright (C) 2026 tgsnake
+ * [https://github.com/tgsnake](https://github.com/tgsnake)
  *
  * THIS FILE IS PART OF TGSNAKE
  *
- * tgsnake is a free software: you can redistribute it and/or modify
- * it under the terms of the MIT License as published.
+ * Tgsnake is a free software: you can redistribute it and/or modify it under the terms of the MIT
+ * License as published.
  */
 import { BaseError } from './Base.js';
 
@@ -13,14 +13,14 @@ import { BaseError } from './Base.js';
  * Base error class for all file and stream operations.
  *
  * @remarks
- * Extends {@link BaseError} to provide additional context specifically for handling,
- * transferring, and validating local or remote files.
+ *   Extends {@link BaseError} to provide additional context specifically for handling, transferring,
+ *   and validating local or remote files.
+ * @example
+ *   ```typescript
+ *   throw new FileError('File not found', 'The specified file does not exist.');
+ *   ```;
  *
  * @extends BaseError
- * @example
- * ```typescript
- * throw new FileError('File not found', 'The specified file does not exist.');
- * ```
  */
 export class FileError extends BaseError {
   /**
@@ -40,20 +40,18 @@ export class FileError extends BaseError {
  * Error thrown when an attempt is made to upload or process a zero-byte file.
  *
  * @remarks
- * Telegram MTProto uploads require files to have a non-zero byte size.
+ *   Telegram MTProto uploads require files to have a non-zero byte size.
+ * @example
+ *   ```typescript
+ *   if (file.size === 0) {
+ *     throw new FileUploadZero();
+ *   }
+ *   ```;
  *
  * @extends FileError
- * @example
- * ```typescript
- * if (file.size === 0) {
- *   throw new FileUploadZero();
- * }
- * ```
  */
 export class FileUploadZero extends FileError {
-  /**
-   * Constructs a new FileUploadZero instance with predefined error messages.
-   */
+  /** Constructs a new FileUploadZero instance with predefined error messages. */
   constructor() {
     super("Can't upload file when it zero bytes.", 'Provided file has zero bytes (0 B) file size.');
   }
@@ -62,13 +60,14 @@ export class FileUploadZero extends FileError {
 /**
  * Error thrown when a file exceeds the maximum allowed file upload size.
  *
- * @extends FileError
  * @example
- * ```typescript
- * if (file.size > LIMIT) {
- *   throw new FileUploadBigger(LIMIT, file.size);
- * }
- * ```
+ *   ```typescript
+ *   if (file.size > LIMIT) {
+ *     throw new FileUploadBigger(LIMIT, file.size);
+ *   }
+ *   ```;
+ *
+ * @extends FileError
  */
 export class FileUploadBigger extends FileError {
   /**
@@ -88,18 +87,17 @@ export class FileUploadBigger extends FileError {
 /**
  * Error thrown when the provided argument is not a valid readable stream or buffer.
  *
- * @extends FileError
  * @example
- * ```typescript
- * if (!isReadableStream(arg)) {
- *   throw new FileIsNotReadable();
- * }
- * ```
+ *   ```typescript
+ *   if (!isReadableStream(arg)) {
+ *     throw new FileIsNotReadable();
+ *   }
+ *   ```;
+ *
+ * @extends FileError
  */
 export class FileIsNotReadable extends FileError {
-  /**
-   * Constructs a new FileIsNotReadable instance with predefined error messages.
-   */
+  /** Constructs a new FileIsNotReadable instance with predefined error messages. */
   constructor() {
     super('FILE_IS_NOT_READABLE', 'The argument provided is not a Readable stream.');
   }

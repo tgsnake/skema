@@ -1,17 +1,17 @@
 /**
- * tgsnake - Telegram MTProto library for javascript or typescript.
- * Copyright (C) 2026 tgsnake <https://github.com/tgsnake>
+ * Tgsnake - Telegram MTProto library for javascript or typescript. Copyright (C) 2026 tgsnake
+ * [https://github.com/tgsnake](https://github.com/tgsnake)
  *
  * THIS FILE IS PART OF TGSNAKE
  *
- * tgsnake is a free software: you can redistribute it and/or modify
- * it under the terms of the MIT License as published.
+ * Tgsnake is a free software: you can redistribute it and/or modify it under the terms of the MIT
+ * License as published.
  */
 
+import { inspect } from '../deps.js';
 import { Logger } from '../Logger.js';
 import type { Raw, TLObject } from '../raw/index.js';
 import { Exceptions } from './exceptions/All.js';
-import { inspect } from '../deps.js';
 
 interface ExceptionModuleIndexSignature {
   SeeOther: any;
@@ -22,7 +22,7 @@ interface ExceptionModuleIndexSignature {
   Flood: any;
   InternalServerError: any;
   ServiceUnavailable: any;
-  [key: string]: { [key: string]: typeof RPCError };
+  [key: string]: Record<string, typeof RPCError>;
 }
 
 let allExceptions: any = null;
@@ -60,35 +60,27 @@ async function getModule(name: string): Promise<any> {
  * Base error class for all Remote Procedure Call (RPC) errors returned by the Telegram API.
  *
  * @remarks
- * Every failed API request returns an RPC error consisting of an error code (e.g. 400, 401, 403, 420, etc.)
- * and an error identifier (e.g. `PHONE_NUMBER_INVALID`). This class dynamically maps, formats,
- * and formats exceptions into descriptive structures that inherit from `Error`.
- *
+ *   Every failed API request returns an RPC error consisting of an error code (e.g. 400, 401, 403,
+ *   420, etc.) and an error identifier (e.g. `PHONE_NUMBER_INVALID`). This class dynamically maps,
+ *   formats, and formats exceptions into descriptive structures that inherit from `Error`.
  * @extends Error
  */
 export class RPCError extends Error {
-  /**
-   * The Telegram-specific alphanumeric error code identifier. E.g. `FLOOD_WAIT_X`.
-   */
+  /** The Telegram-specific alphanumeric error code identifier. E.g. `FLOOD_WAIT_X`. */
   id!: string;
 
-  /**
-   * The HTTP/MTProto status code returned. E.g. 400 or 420.
-   */
+  /** The HTTP/MTProto status code returned. E.g. 400 or 420. */
   code!: number;
 
-  /**
-   * The formatted, human-readable error message.
-   */
+  /** The formatted, human-readable error message. */
   override message!: string;
 
-  /**
-   * The class name representing this error instance.
-   */
+  /** The class name representing this error instance. */
   override name!: string;
 
   /**
-   * The optional value parsed from the Telegram error string (such as the number of seconds to wait).
+   * The optional value parsed from the Telegram error string (such as the number of seconds to
+   * wait).
    */
   value?: number | string | Raw.RpcError;
 
@@ -157,68 +149,71 @@ export class RPCError extends Error {
   }
 
   /**
-   * Analyzes a raw Telegram `RpcError` object and raises a matching, highly-specialized RPC sub-exception.
+   * Analyzes a raw Telegram `RpcError` object and raises a matching, highly-specialized RPC
+   * sub-exception.
    *
    * @remarks
-   * This static factory parses the Telegram response error string, extracts parameterized values (such as
-   * the cooldown duration in `FLOOD_WAIT_60`), matches the error code to the compiled exception dictionary,
-   * constructs the correct class dynamically, and throws the finalized instance.
-   *
+   *   This static factory parses the Telegram response error string, extracts parameterized values
+   *   (such as the cooldown duration in `FLOOD_WAIT_60`), matches the error code to the compiled
+   *   exception dictionary, constructs the correct class dynamically, and throws the finalized
+   *   instance.
    * @param rpcError - The raw `RpcError` returned from the API deserializer.
    * @param rpcType - The causing TL request object context.
    * @throws {RPCError} The parsed, specialized subclass of `RPCError`.
    */
   static async raise(rpcError: Raw.RpcError, rpcType: TLObject) {
     let code = rpcError.errorCode;
-    const message = rpcError.errorMessage;
-    const isSigned = code < 0;
-    const name = rpcType.className;
-    if (isSigned) code = -code;
+    const message = rpcError.errorMessage,
+      isSigned = code < 0,
+      name = rpcType.className;
+    if (isSigned) {
+      code = -code;
+    }
     if (!(code in Exceptions)) {
       throw new UnknownError(`[${code} ${message}]`, name, true, isSigned);
     }
-    let id = message.replace(/\_\d+/gm, '_X');
-    const regexMatch = message.match(/\_(\d+)/gm);
-    let value: string = '';
+    let id = message.replace(/_\d+/gm, '_X');
+    const regexMatch = message.match(/_(\d+)/gm);
+    let value = '';
     if (regexMatch) {
-      value = regexMatch[0].replace(/\_/g, '');
+      value = regexMatch[0].split('_').join('');
     }
     if (!(id in Exceptions[code as keyof typeof Exceptions])) {
-      // try to replace the last word with asterisk (*)
-      // example: FILE_REFERENCE_*
+      // Try to replace the last word with asterisk (*)
+      // Example: FILE_REFERENCE_*
       const parts = id.split('_');
       parts.splice(-1, 1, '*');
       id = parts.join('_');
       if (!(id in Exceptions[code as keyof typeof Exceptions])) {
-        const modules = await getModule(Exceptions[code as keyof typeof Exceptions]['_']);
-        const _module = new modules(value, name, true, isSigned);
+        const modules = await getModule(Exceptions[code as keyof typeof Exceptions]._),
+          _module = new modules(value, name, true, isSigned);
         _module.message = `[${code} ${message}]`;
-        _module.id = message.replace(/\_\d+/gm, '_X');
+        _module.id = message.replace(/_\d+/gm, '_X');
         _module._format();
         throw _module;
       }
     }
     const modules = await getModule(
-      (Exceptions[code as keyof typeof Exceptions] as { [key: string]: string })[id],
-    );
-    const _module = new modules(value, name, false, isSigned);
+        (Exceptions[code as keyof typeof Exceptions] as Record<string, string>)[id],
+      ),
+      _module = new modules(value, name, false, isSigned);
     _module._format();
     throw _module;
   }
 
   /**
-   * Custom inspect handler for Node.js console output (`util.inspect`).
-   * Omits private properties (prefixed with `_`) to keep debug prints clean.
+   * Custom inspect handler for Node.js console output (`util.inspect`). Omits private properties
+   * (prefixed with `_`) to keep debug prints clean.
    *
    * @ignore
    * @returns An object containing enumerable public properties to display.
    */
-  [Symbol.for('nodejs.util.inspect.custom')](): { [key: string]: unknown } {
-    const toPrint: { [key: string]: unknown } = {
+  [Symbol.for('nodejs.util.inspect.custom')](): Record<string, unknown> {
+    const toPrint: Record<string, unknown> = {
       _: this.constructor.name,
     };
     for (const key in this) {
-      if (Object.prototype.hasOwnProperty.call(this, key)) {
+      if (Object.hasOwn(this, key)) {
         const value = this[key];
         if (!key.startsWith('_') && value !== undefined && value !== null) {
           toPrint[key] = value;
@@ -232,14 +227,13 @@ export class RPCError extends Error {
   }
 
   /**
-   * Custom inspect handler for Deno runtime terminal output (`Deno.inspect`).
-   * Wraps the Node.js inspect output and enables terminal colors.
+   * Custom inspect handler for Deno runtime terminal output (`Deno.inspect`). Wraps the Node.js
+   * inspect output and enables terminal colors.
    *
    * @ignore
    * @returns The colorized, formatted representation of the error.
    */
   [Symbol.for('Deno.customInspect')](): string {
-    // @ts-ignore: deno compatibility
     return String(inspect(this[Symbol.for('nodejs.util.inspect.custom')](), { colors: true }));
   }
 
@@ -247,18 +241,17 @@ export class RPCError extends Error {
    * Serializes the RPC error object to a clean JSON-compatible representation.
    *
    * @remarks
-   * Correctly stringifies extremely large fields (e.g. bigints) that are normally not
-   * serializable in standard `JSON.stringify` calls.
-   *
+   *   Correctly stringifies extremely large fields (e.g. bigints) that are normally not
+   *   serializable in standard `JSON.stringify` calls.
    * @returns A plain object containing error properties and the stack trace.
    */
-  toJSON(): { [key: string]: unknown } {
-    const toPrint: { [key: string]: unknown } = {
+  toJSON(): Record<string, unknown> {
+    const toPrint: Record<string, unknown> = {
       _: this.constructor.name,
       stack: this.stack,
     };
     for (const key in this) {
-      if (Object.prototype.hasOwnProperty.call(this, key)) {
+      if (Object.hasOwn(this, key)) {
         const value = this[key];
         if (!key.startsWith('_')) {
           toPrint[key] = typeof value === 'bigint' ? String(value) : value;
@@ -284,6 +277,6 @@ export class RPCError extends Error {
  * @extends RPCError
  */
 export class UnknownError extends RPCError {
-  override code: number = 520;
-  override name: string = 'Unknown Error';
+  override code = 520;
+  override name = 'Unknown Error';
 }

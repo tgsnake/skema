@@ -1,23 +1,22 @@
 /**
- * tgsnake - Telegram MTProto library for javascript or typescript.
- * Copyright (C) 2026 tgsnake <https://github.com/tgsnake>
+ * Tgsnake - Telegram MTProto library for javascript or typescript. Copyright (C) 2026 tgsnake
+ * [https://github.com/tgsnake](https://github.com/tgsnake)
  *
  * THIS FILE IS PART OF TGSNAKE
  *
- * tgsnake is a free software: you can redistribute it and/or modify
- * it under the terms of the MIT License as published.
+ * Tgsnake is a free software: you can redistribute it and/or modify it under the terms of the MIT
+ * License as published.
  */
 
-import * as Raw from '../Raw.js';
 import { TLObject } from '../../core/TLObject.js';
+import * as Raw from '../Raw.js';
 
 /**
  * Interface representing an E2E decryption generator context.
  *
  * @remarks
- * Any secret chat management instance passed into `UpdateSecretChatMessage.generate` must implement
- * this interface to decrypt incoming encrypted raw Telegram message updates.
- *
+ *   Any secret chat management instance passed into `UpdateSecretChatMessage.generate` must
+ *   implement this interface to decrypt incoming encrypted raw Telegram message updates.
  * @interface TypeTGenerate
  */
 export interface TypeTGenerate {
@@ -34,21 +33,17 @@ export interface TypeTGenerate {
  * Represents a decrypted secret chat message update wrapper.
  *
  * @remarks
- * This modified update structure wraps raw incoming Telegram encrypted updates (`UpdateNewEncryptedMessage`)
- * and replaces the encrypted message payload with its fully-decrypted message or service structure.
- * This simplifies message handling by eliminating manual decrypt stages.
- *
+ *   This modified update structure wraps raw incoming Telegram encrypted updates
+ *   (`UpdateNewEncryptedMessage`) and replaces the encrypted message payload with its
+ *   fully-decrypted message or service structure. This simplifies message handling by eliminating
+ *   manual decrypt stages.
  * @extends TLObject
  */
 export class UpdateSecretChatMessage extends TLObject {
-  /**
-   * The decrypted message or service message payload.
-   */
+  /** The decrypted message or service message payload. */
   message!: SecretChatMessage | SecretChatMessageService;
 
-  /**
-   * The queue timestamp (QTS) parameter indicating the sequence order of the update.
-   */
+  /** The queue timestamp (QTS) parameter indicating the sequence order of the update. */
   qts!: number;
 
   /**
@@ -72,7 +67,7 @@ export class UpdateSecretChatMessage extends TLObject {
     this.classType = 'modified_types_UpdateNewEncryptedMessage';
     this.className = 'UpdateSecretChatMessage';
     this.constructorId = 1;
-    this.subclassOfId = 0x9f89304e;
+    this.subclassOfId = 0x9f_89_30_4e;
     this._slots = ['message', 'qts'];
     this.message = params.message;
     this.qts = params.qts;
@@ -80,14 +75,14 @@ export class UpdateSecretChatMessage extends TLObject {
   }
 
   /**
-   * Decrypts a raw encrypted update and generates a fully decrypted `UpdateSecretChatMessage` wrapper.
+   * Decrypts a raw encrypted update and generates a fully decrypted `UpdateSecretChatMessage`
+   * wrapper.
    *
    * @remarks
-   * This static factory determines whether the encrypted message is a standard user message or
-   * a service message (e.g. key exchange requests), calls `secretChat.decrypt()` to decrypt the body,
-   * constructs the appropriate wrapper class (`SecretChatMessage` or `SecretChatMessageService`),
-   * and returns the finalized update object.
-   *
+   *   This static factory determines whether the encrypted message is a standard user message or a
+   *   service message (e.g. key exchange requests), calls `secretChat.decrypt()` to decrypt the
+   *   body, constructs the appropriate wrapper class (`SecretChatMessage` or
+   *   `SecretChatMessageService`), and returns the finalized update object.
    * @typeParam T - The secret chat context class implementing {@link TypeTGenerate}.
    * @param update - The raw `UpdateNewEncryptedMessage` containing the encrypted payload.
    * @param secretChat - The secret chat session manager used to decrypt the message bytes.
@@ -104,8 +99,8 @@ export class UpdateSecretChatMessage extends TLObject {
           randomId: update.message.randomId,
           chatId: update.message.chatId,
           date: update.message.date,
-          // @ts-ignore: TS doesn't know that decrypted is a DecryptedMessageService
-          message: decrypted!,
+          // @ts-expect-error - decrypted type is narrowed at runtime
+          message: decrypted,
         }),
         qts: update.qts,
         original: update,
@@ -117,8 +112,8 @@ export class UpdateSecretChatMessage extends TLObject {
         chatId: update.message.chatId,
         date: update.message.date,
         file: update.message.file,
-        // @ts-ignore: TS doesn't know that decrypted is a DecryptedMessage
-        message: decrypted!,
+        // @ts-expect-error - decrypted type is narrowed at runtime
+        message: decrypted,
       }),
       qts: update.qts,
       original: update,
@@ -139,49 +134,39 @@ export class UpdateSecretChatMessage extends TLObject {
  * Represents a decrypted standard text or media message within a secret chat.
  *
  * @remarks
- * Wraps the decrypted end-to-end encrypted payload together with its local random ID, chat context,
- * timestamp, and optional media file attachments.
+ *   Wraps the decrypted end-to-end encrypted payload together with its local random ID, chat
+ *   context, timestamp, and optional media file attachments.
+ * @example
+ *   ```typescript
+ *   const secretMessage = new SecretChatMessage({
+ *     randomId: 1234567890123456789n,
+ *     chatId: 42,
+ *     date: 1680000000,
+ *     message: decryptedMessageInstance,
+ *     file: encryptedFileInstance,
+ *   });
+ *   ```;
  *
  * @extends TLObject
- * @example
- * ```typescript
- * const secretMessage = new SecretChatMessage({
- *   randomId: 1234567890123456789n,
- *   chatId: 42,
- *   date: 1680000000,
- *   message: decryptedMessageInstance,
- *   file: encryptedFileInstance
- * });
- * ```
  */
 export class SecretChatMessage extends TLObject {
-  /**
-   * A unique 64-bit identifier chosen by the client to prevent replay attacks.
-   */
+  /** A unique 64-bit identifier chosen by the client to prevent replay attacks. */
   randomId!: bigint;
 
-  /**
-   * The unique secret chat identifier.
-   */
+  /** The unique secret chat identifier. */
   chatId!: number;
 
-  /**
-   * The Unix timestamp indicating when the message was sent.
-   */
+  /** The Unix timestamp indicating when the message was sent. */
   date!: number;
 
-  /**
-   * The decrypted inner message payload mapping to a standard version-specific schema.
-   */
+  /** The decrypted inner message payload mapping to a standard version-specific schema. */
   message!:
     | Raw.DecryptedMessage8
     | Raw.DecryptedMessage17
     | Raw.DecryptedMessage45
     | Raw.DecryptedMessage73;
 
-  /**
-   * The encrypted file attachment description associated with this message, if any.
-   */
+  /** The encrypted file attachment description associated with this message, if any. */
   file!: Raw.TypeEncryptedFile;
 
   /**
@@ -204,7 +189,7 @@ export class SecretChatMessage extends TLObject {
     this.classType = 'modified_types_EncryptedMessage';
     this.className = 'SecretChatMessage';
     this.constructorId = 2;
-    this.subclassOfId = 0x239f2e51;
+    this.subclassOfId = 0x23_9f_2e_51;
     this._slots = ['randomId', 'chatId', 'date', 'message', 'file'];
     this.randomId = params.randomId;
     this.chatId = params.chatId;
@@ -218,39 +203,31 @@ export class SecretChatMessage extends TLObject {
  * Represents a decrypted service command message within a secret chat.
  *
  * @remarks
- * Used for background negotiation signals such as typing notifications, read receipt confirmations,
- * self-destruct changes, or encryption key exchanges.
+ *   Used for background negotiation signals such as typing notifications, read receipt
+ *   confirmations, self-destruct changes, or encryption key exchanges.
+ * @example
+ *   ```typescript
+ *   const serviceMessage = new SecretChatMessageService({
+ *     randomId: 1234567890123456789n,
+ *     chatId: 42,
+ *     date: 1680000000,
+ *     message: decryptedMessageService8Instance,
+ *   });
+ *   ```;
  *
  * @extends TLObject
- * @example
- * ```typescript
- * const serviceMessage = new SecretChatMessageService({
- *   randomId: 1234567890123456789n,
- *   chatId: 42,
- *   date: 1680000000,
- *   message: decryptedMessageService8Instance
- * });
- * ```
  */
 export class SecretChatMessageService extends TLObject {
-  /**
-   * A unique 64-bit identifier chosen by the client to prevent replay attacks.
-   */
+  /** A unique 64-bit identifier chosen by the client to prevent replay attacks. */
   randomId!: bigint;
 
-  /**
-   * The unique secret chat identifier.
-   */
+  /** The unique secret chat identifier. */
   chatId!: number;
 
-  /**
-   * The Unix timestamp indicating when the message was sent.
-   */
+  /** The Unix timestamp indicating when the message was sent. */
   date!: number;
 
-  /**
-   * The decrypted inner service message payload.
-   */
+  /** The decrypted inner service message payload. */
   message!: Raw.DecryptedMessageService8 | Raw.DecryptedMessageService17;
 
   /**
@@ -268,7 +245,7 @@ export class SecretChatMessageService extends TLObject {
     this.classType = 'modified_types_EncryptedMessageService';
     this.className = 'SecretChatMessageService';
     this.constructorId = 3;
-    this.subclassOfId = 0x239f2e51;
+    this.subclassOfId = 0x23_9f_2e_51;
     this._slots = ['randomId', 'chatId', 'date', 'message'];
     this.randomId = params.randomId;
     this.chatId = params.chatId;

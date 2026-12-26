@@ -1,15 +1,16 @@
 /**
- * tgsnake - Telegram MTProto library for javascript or typescript.
- * Copyright (C) 2026 tgsnake <https://github.com/tgsnake>
+ * Tgsnake - Telegram MTProto library for javascript or typescript. Copyright (C) 2026 tgsnake
+ * [https://github.com/tgsnake](https://github.com/tgsnake)
  *
  * THIS FILE IS PART OF TGSNAKE
  *
- * tgsnake is a free software : you can redistribute it and/or modify
- * it under the terms of the MIT License as published.
+ * Tgsnake is a free software : you can redistribute it and/or modify it under the terms of the MIT
+ * License as published.
  */
 
 import * as Exceptions from './exceptions/index.js';
-import { setExceptions, RPCError, UnknownError } from './RpcError.js';
+import { RPCError, setExceptions, UnknownError } from './RpcError.js';
+
 setExceptions(Exceptions);
 export { Exceptions };
 export * as ClientError from './Client.js';
@@ -23,16 +24,15 @@ import { BaseError } from './Base.js';
 /**
  * Error thrown when a promise or task execution exceeds a specified timeout threshold.
  *
- * @extends BaseError
  * @example
- * ```typescript
- * throw new TimeoutError(5000);
- * ```
+ *   ```typescript
+ *   throw new TimeoutError(5000);
+ *   ```;
+ *
+ * @extends BaseError
  */
 export class TimeoutError extends BaseError {
-  /**
-   * The duration in milliseconds that was allowed before the timeout triggered.
-   */
+  /** The duration in milliseconds that was allowed before the timeout triggered. */
   timeout!: number;
 
   /**
@@ -49,17 +49,19 @@ export class TimeoutError extends BaseError {
 }
 
 /**
- * Error thrown when the client encounters a class constructor where it was expecting an executable function.
+ * Error thrown when the client encounters a class constructor where it was expecting an executable
+ * function.
+ *
+ * @example
+ *   ```typescript
+ *   throw new NotAFunctionClass('MyClass');
+ *   ```;
  *
  * @extends BaseError
- * @example
- * ```typescript
- * throw new NotAFunctionClass('MyClass');
- * ```
  */
 export class NotAFunctionClass extends BaseError {
-  override message: string = '{value} is not a function.';
-  override description: string =
+  override message = '{value} is not a function.';
+  override description =
     "The provided class {value} is not a function constructor, can't sending request with that class.";
 
   /**
@@ -78,14 +80,15 @@ export class NotAFunctionClass extends BaseError {
  * Error raised when the server responds with a bad message notification.
  *
  * @remarks
- * Bad message notifications indicate structural, sequence, or time-sync errors in client messages.
- * Common errors include out-of-sync system time, invalid sequence numbers (`seq_no`), or salt expiration.
+ *   Bad message notifications indicate structural, sequence, or time-sync errors in client
+ *   messages. Common errors include out-of-sync system time, invalid sequence numbers (`seq_no`),
+ *   or salt expiration.
+ * @example
+ *   ```typescript
+ *   throw new BadMsgNotification(16);
+ *   ```;
  *
  * @extends BaseError
- * @example
- * ```typescript
- * throw new BadMsgNotification(16);
- * ```
  */
 export class BadMsgNotification extends BaseError {
   /**
@@ -94,7 +97,7 @@ export class BadMsgNotification extends BaseError {
    * @param code - The bad message error code returned by the Telegram MTProto server.
    */
   constructor(code: number) {
-    const description: { [key: number]: string } = {
+    const description: Record<number, string> = {
       16: 'The msg_id is too low, the client time has to be synchronized.',
       17: 'The msg_id is too high, the client time has to be synchronized.',
       18: 'Incorrect two lower order of the msg_id bits, the server expects the client message\nmsg_id to be divisible by 4.',
@@ -114,11 +117,12 @@ export class BadMsgNotification extends BaseError {
 /**
  * Custom error thrown when a security check, hash mismatch, or signature verification fails.
  *
- * @extends BaseError
  * @example
- * ```typescript
- * SecurityError.check(user.isAuthenticated, "User must be authenticated");
- * ```
+ *   ```typescript
+ *   SecurityError.check(user.isAuthenticated, 'User must be authenticated');
+ *   ```;
+ *
+ * @extends BaseError
  */
 export class SecurityError extends BaseError {
   /**
@@ -139,21 +143,24 @@ export class SecurityError extends BaseError {
    * @throws {SecurityError} If the condition is false.
    */
   static check(cond: boolean, description?: string) {
-    if (!cond) throw new SecurityError(description);
+    if (!cond) {
+      throw new SecurityError(description);
+    }
   }
 }
 
 /**
  * Error raised when an assertion check for key, signature, or padding lengths fails.
  *
- * @extends SecurityError
  * @example
- * ```typescript
- * SecurityCheckMismatch.check(serverNonce === expectedNonce, 'Nonce mismatch');
- * ```
+ *   ```typescript
+ *   SecurityCheckMismatch.check(serverNonce === expectedNonce, 'Nonce mismatch');
+ *   ```;
+ *
+ * @extends SecurityError
  */
 export class SecurityCheckMismatch extends SecurityError {
-  override message: string = 'A security check mismatch has occurred.';
+  override message = 'A security check mismatch has occurred.';
 
   /**
    * Asserts that a condition is true, throwing a SecurityCheckMismatch if it is not.
@@ -163,21 +170,25 @@ export class SecurityCheckMismatch extends SecurityError {
    * @throws {SecurityCheckMismatch} If the condition is false.
    */
   static override check(cond: boolean, description?: string) {
-    if (!cond) throw new SecurityCheckMismatch(description);
+    if (!cond) {
+      throw new SecurityCheckMismatch(description);
+    }
   }
 }
 
 /**
- * Error raised when the checksum or hash verification of a file downloaded from a Telegram CDN fails.
+ * Error raised when the checksum or hash verification of a file downloaded from a Telegram CDN
+ * fails.
+ *
+ * @example
+ *   ```typescript
+ *   CDNFileHashMismatch.check(downloadedHash === correctHash, 'CDN file hash is corrupted');
+ *   ```;
  *
  * @extends SecurityError
- * @example
- * ```typescript
- * CDNFileHashMismatch.check(downloadedHash === correctHash, 'CDN file hash is corrupted');
- * ```
  */
 export class CDNFileHashMismatch extends SecurityError {
-  override message: string = 'A CDN file hash mismatch has occurred.';
+  override message = 'A CDN file hash mismatch has occurred.';
 
   /**
    * Asserts that a condition is true, throwing a CDNFileHashMismatch if it is not.
@@ -187,7 +198,9 @@ export class CDNFileHashMismatch extends SecurityError {
    * @throws {CDNFileHashMismatch} If the condition is false.
    */
   static override check(cond: boolean, description?: string) {
-    if (!cond) throw new CDNFileHashMismatch(description);
+    if (!cond) {
+      throw new CDNFileHashMismatch(description);
+    }
   }
 }
 

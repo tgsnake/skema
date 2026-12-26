@@ -1,284 +1,279 @@
 /**
- * tgsnake - Telegram MTProto library for javascript or typescript.
- * Copyright (C) 2026 tgsnake <https://github.com/tgsnake>
+ * Tgsnake - Telegram MTProto library for javascript or typescript. Copyright (C) 2026 tgsnake
+ * [https://github.com/tgsnake](https://github.com/tgsnake)
  *
  * THIS FILE IS PART OF TGSNAKE
  *
- * tgsnake is a free software: you can redistribute it and/or modify
- * it under the terms of the MIT License as published.
+ * Tgsnake is a free software: you can redistribute it and/or modify it under the terms of the MIT
+ * License as published.
  */
 
-/***********************************************************
- *                         Warning!!                        *
- *               This file is auto generate.                *
- *         All change made in this file will be lost!       *
- ***********************************************************/
+/** Warning!! * This file is auto generate. * All change made in this file will be lost! * */
 import { RPCError } from '../RpcError.js';
 
 export class InternalServerError extends RPCError {
-  override code: number = 500;
-  override name: string = 'INTERNAL_SERVER_ERROR';
+  override code = 500;
+  override name = 'INTERNAL_SERVER_ERROR';
 }
 export class AicomposeTimeout extends InternalServerError {
-  override id: string = 'AICOMPOSE_TIMEOUT';
-  override message: string = 'A timeout occurred while composing the message.';
+  override id = 'AICOMPOSE_TIMEOUT';
+  override message = 'A timeout occurred while composing the message.';
 }
 export class ApiCallError extends InternalServerError {
-  override id: string = 'API_CALL_ERROR';
-  override message: string =
+  override id = 'API_CALL_ERROR';
+  override message =
     'API call error due to Telegram having internal problems. Please try again later';
 }
 export class AuthKeyUnsynchronized extends InternalServerError {
-  override id: string = 'AUTH_KEY_UNSYNCHRONIZED';
-  override message: string = 'Internal error, please repeat the method call.';
+  override id = 'AUTH_KEY_UNSYNCHRONIZED';
+  override message = 'Internal error, please repeat the method call.';
 }
 export class AuthRestart extends InternalServerError {
-  override id: string = 'AUTH_RESTART';
-  override message: string = 'Restart the authorization process.';
+  override id = 'AUTH_RESTART';
+  override message = 'Restart the authorization process.';
 }
 export class AuthRestartX extends InternalServerError {
-  override id: string = 'AUTH_RESTART_X';
-  override message: string = 'Internal error (debug info {value}), please repeat the method call.';
+  override id = 'AUTH_RESTART_X';
+  override message = 'Internal error (debug info {value}), please repeat the method call.';
 }
 export class CallOccupyFailed extends InternalServerError {
-  override id: string = 'CALL_OCCUPY_FAILED';
-  override message: string = 'The call failed because the user is already making another call.';
+  override id = 'CALL_OCCUPY_FAILED';
+  override message = 'The call failed because the user is already making another call.';
 }
 export class CdnSaltsEmpty extends InternalServerError {
-  override id: string = 'CDN_SALTS_EMPTY';
-  override message: string = '';
+  override id = 'CDN_SALTS_EMPTY';
+  override message = '';
 }
 export class CdnUploadTimeout extends InternalServerError {
-  override id: string = 'CDN_UPLOAD_TIMEOUT';
-  override message: string =
-    'A server-side timeout occurred while reuploading the file to the CDN DC.';
+  override id = 'CDN_UPLOAD_TIMEOUT';
+  override message = 'A server-side timeout occurred while reuploading the file to the CDN DC.';
 }
 export class ChatIdGenerateFailed extends InternalServerError {
-  override id: string = 'CHAT_ID_GENERATE_FAILED';
-  override message: string = 'Failure while generating the chat ID.';
+  override id = 'CHAT_ID_GENERATE_FAILED';
+  override message = 'Failure while generating the chat ID.';
 }
 export class ChatInvalid extends InternalServerError {
-  override id: string = 'CHAT_INVALID';
-  override message: string = 'Invalid chat.';
+  override id = 'CHAT_INVALID';
+  override message = 'Invalid chat.';
 }
 export class ChatOccupyLocFailed extends InternalServerError {
-  override id: string = 'CHAT_OCCUPY_LOC_FAILED';
-  override message: string = 'An internal error occurred while creating the chat';
+  override id = 'CHAT_OCCUPY_LOC_FAILED';
+  override message = 'An internal error occurred while creating the chat';
 }
 export class ChatOccupyUsernameFailed extends InternalServerError {
-  override id: string = 'CHAT_OCCUPY_USERNAME_FAILED';
-  override message: string =
+  override id = 'CHAT_OCCUPY_USERNAME_FAILED';
+  override message =
     'Failure to occupy chat username due to Telegram having internal problems. Please try again later';
 }
 export class ChpCallFail extends InternalServerError {
-  override id: string = 'CHP_CALL_FAIL';
-  override message: string = 'Telegram is having internal problems. Please try again later';
+  override id = 'CHP_CALL_FAIL';
+  override message = 'Telegram is having internal problems. Please try again later';
 }
 export class EncryptionDeclineAdminFailed extends InternalServerError {
-  override id: string = 'ENCRYPTION_DECLINE_ADMIN_FAILED';
-  override message: string = '';
+  override id = 'ENCRYPTION_DECLINE_ADMIN_FAILED';
+  override message = '';
 }
 export class EncryptionOccupyAdminFailed extends InternalServerError {
-  override id: string = 'ENCRYPTION_OCCUPY_ADMIN_FAILED';
-  override message: string =
+  override id = 'ENCRYPTION_OCCUPY_ADMIN_FAILED';
+  override message =
     'Failed occupying memory for admin info due to Telegram having internal problems. Please try again later';
 }
 export class EncryptionOccupyFailed extends InternalServerError {
-  override id: string = 'ENCRYPTION_OCCUPY_FAILED';
-  override message: string = 'Internal server error while accepting secret chat';
+  override id = 'ENCRYPTION_OCCUPY_FAILED';
+  override message = 'Internal server error while accepting secret chat';
 }
 export class FolderDeacAutofixAll extends InternalServerError {
-  override id: string = 'FOLDER_DEAC_AUTOFIX_ALL';
-  override message: string = 'Telegram is having internal problems. Please try again later';
+  override id = 'FOLDER_DEAC_AUTOFIX_ALL';
+  override message = 'Telegram is having internal problems. Please try again later';
 }
 export class GroupcallAddParticipantsFailed extends InternalServerError {
-  override id: string = 'GROUPCALL_ADD_PARTICIPANTS_FAILED';
-  override message: string =
+  override id = 'GROUPCALL_ADD_PARTICIPANTS_FAILED';
+  override message =
     'Failure while adding voice chat member due to Telegram having internal problems. Please try again later';
 }
 export class GroupedIdOccupyFailed extends InternalServerError {
-  override id: string = 'GROUPED_ID_OCCUPY_FAILED';
-  override message: string = 'Telegram is having internal problems. Please try again later';
+  override id = 'GROUPED_ID_OCCUPY_FAILED';
+  override message = 'Telegram is having internal problems. Please try again later';
 }
 export class HistoryGetFailed extends InternalServerError {
-  override id: string = 'HISTORY_GET_FAILED';
-  override message: string =
+  override id = 'HISTORY_GET_FAILED';
+  override message =
     "The chat history couldn't be retrieved due to Telegram having internal problems. Please try again later";
 }
 export class ImageEngineDown extends InternalServerError {
-  override id: string = 'IMAGE_ENGINE_DOWN';
-  override message: string =
+  override id = 'IMAGE_ENGINE_DOWN';
+  override message =
     'Image engine down due to Telegram having internal problems. Please try again later';
 }
 export class InterdcCallError extends InternalServerError {
-  override id: string = 'INTERDC_X_CALL_ERROR';
-  override message: string =
+  override id = 'INTERDC_X_CALL_ERROR';
+  override message =
     'An error occurred while Telegram was intercommunicating with DC{value}. Please try again later';
 }
 export class InterdcCallRichError extends InternalServerError {
-  override id: string = 'INTERDC_X_CALL_RICH_ERROR';
-  override message: string =
+  override id = 'INTERDC_X_CALL_RICH_ERROR';
+  override message =
     'A rich error occurred while Telegram was intercommunicating with DC{value}. Please try again later';
 }
 export class MemberChatAddFailed extends InternalServerError {
-  override id: string = 'MEMBER_CHAT_ADD_FAILED';
-  override message: string = '';
+  override id = 'MEMBER_CHAT_ADD_FAILED';
+  override message = '';
 }
 export class MemberFetchFailed extends InternalServerError {
-  override id: string = 'MEMBER_FETCH_FAILED';
-  override message: string = 'Telegram is having internal problems. Please try again later';
+  override id = 'MEMBER_FETCH_FAILED';
+  override message = 'Telegram is having internal problems. Please try again later';
 }
 export class MemberNotFound extends InternalServerError {
-  override id: string = 'MEMBER_NOT_FOUND';
-  override message: string = '';
+  override id = 'MEMBER_NOT_FOUND';
+  override message = '';
 }
 export class MemberNoLocation extends InternalServerError {
-  override id: string = 'MEMBER_NO_LOCATION';
-  override message: string =
+  override id = 'MEMBER_NO_LOCATION';
+  override message =
     "Couldn't find the member's location due to Telegram having internal problems. Please try again later";
 }
 export class MemberOccupyPrimaryLocFailed extends InternalServerError {
-  override id: string = 'MEMBER_OCCUPY_PRIMARY_LOC_FAILED';
-  override message: string = 'Telegram is having internal problems. Please try again later';
+  override id = 'MEMBER_OCCUPY_PRIMARY_LOC_FAILED';
+  override message = 'Telegram is having internal problems. Please try again later';
 }
 export class MemberOccupyUsernameFailed extends InternalServerError {
-  override id: string = 'MEMBER_OCCUPY_USERNAME_FAILED';
-  override message: string =
+  override id = 'MEMBER_OCCUPY_USERNAME_FAILED';
+  override message =
     'Failure to occupy member username due to Telegram having internal problems. Please try again later';
 }
 export class MsgidDecreaseRetry extends InternalServerError {
-  override id: string = 'MSGID_DECREASE_RETRY';
-  override message: string = 'Telegram is having internal problems. Please try again later';
+  override id = 'MSGID_DECREASE_RETRY';
+  override message = 'Telegram is having internal problems. Please try again later';
 }
 export class MsgRangeUnsync extends InternalServerError {
-  override id: string = 'MSG_RANGE_UNSYNC';
-  override message: string =
+  override id = 'MSG_RANGE_UNSYNC';
+  override message =
     'Message range unsynchronized due to Telegram having internal problems. Please try again later';
 }
 export class MsgWaitFailed extends InternalServerError {
-  override id: string = 'MSG_WAIT_FAILED';
-  override message: string = 'A waiting call returned an error.';
+  override id = 'MSG_WAIT_FAILED';
+  override message = 'A waiting call returned an error.';
 }
 export class MtSendQueueTooLong extends InternalServerError {
-  override id: string = 'MT_SEND_QUEUE_TOO_LONG';
-  override message: string =
+  override id = 'MT_SEND_QUEUE_TOO_LONG';
+  override message =
     'The MTProto send queue has grown too much due to Telegram having internal problems. Please try again later';
 }
 export class NeedChatInvalid extends InternalServerError {
-  override id: string = 'NEED_CHAT_INVALID';
-  override message: string = 'The provided chat is invalid';
+  override id = 'NEED_CHAT_INVALID';
+  override message = 'The provided chat is invalid';
 }
 export class NeedDocInvalid extends InternalServerError {
-  override id: string = 'NEED_DOC_INVALID';
-  override message: string = '';
+  override id = 'NEED_DOC_INVALID';
+  override message = '';
 }
 export class NeedMemberInvalid extends InternalServerError {
-  override id: string = 'NEED_MEMBER_INVALID';
-  override message: string = 'The provided member is invalid or does not exist';
+  override id = 'NEED_MEMBER_INVALID';
+  override message = 'The provided member is invalid or does not exist';
 }
 export class NoWorkersRunning extends InternalServerError {
-  override id: string = 'No_workers_running';
-  override message: string = 'The Telegram server is restarting its workers. Try again later.';
+  override id = 'No_workers_running';
+  override message = 'The Telegram server is restarting its workers. Try again later.';
 }
 export class OauthRequestInvalid extends InternalServerError {
-  override id: string = 'OAUTH_REQUEST_INVALID';
-  override message: string = 'The specified OAuth request is invalid.';
+  override id = 'OAUTH_REQUEST_INVALID';
+  override message = 'The specified OAuth request is invalid.';
 }
 export class ParticipantCallFailed extends InternalServerError {
-  override id: string = 'PARTICIPANT_CALL_FAILED';
-  override message: string =
+  override id = 'PARTICIPANT_CALL_FAILED';
+  override message =
     'Failure while making call due to Telegram having internal problems. Please try again later';
 }
 export class PasskeyAuthRestart extends InternalServerError {
-  override id: string = 'PASSKEY_AUTH_RESTART';
-  override message: string = '';
+  override id = 'PASSKEY_AUTH_RESTART';
+  override message = '';
 }
 export class PersistentTimestampOutdated extends InternalServerError {
-  override id: string = 'PERSISTENT_TIMESTAMP_OUTDATED';
-  override message: string =
+  override id = 'PERSISTENT_TIMESTAMP_OUTDATED';
+  override message =
     'Channel internal replication issues, try again later (treat this like an RPC_CALL_FAIL).';
 }
 export class PhotoCreateFailed extends InternalServerError {
-  override id: string = 'PHOTO_CREATE_FAILED';
-  override message: string =
+  override id = 'PHOTO_CREATE_FAILED';
+  override message =
     'The creation of the photo failed due to Telegram having internal problems. Please try again later';
 }
 export class PostponedTimeout extends InternalServerError {
-  override id: string = 'POSTPONED_TIMEOUT';
-  override message: string = 'Telegram is having internal problems. Please try again later';
+  override id = 'POSTPONED_TIMEOUT';
+  override message = 'Telegram is having internal problems. Please try again later';
 }
 export class PtsChangeEmpty extends InternalServerError {
-  override id: string = 'PTS_CHANGE_EMPTY';
-  override message: string = 'No PTS change';
+  override id = 'PTS_CHANGE_EMPTY';
+  override message = 'No PTS change';
 }
 export class RandomIdDuplicate extends InternalServerError {
-  override id: string = 'RANDOM_ID_DUPLICATE';
-  override message: string = 'You provided a random ID that was already used.';
+  override id = 'RANDOM_ID_DUPLICATE';
+  override message = 'You provided a random ID that was already used.';
 }
 export class RegIdGenerateFailed extends InternalServerError {
-  override id: string = 'REG_ID_GENERATE_FAILED';
-  override message: string =
+  override id = 'REG_ID_GENERATE_FAILED';
+  override message =
     'The registration id failed to generate due to Telegram having internal problems. Please try again later';
 }
 export class RpcCallFail extends InternalServerError {
-  override id: string = 'RPC_CALL_FAIL';
-  override message: string = 'Telegram is having internal problems. Please try again later';
+  override id = 'RPC_CALL_FAIL';
+  override message = 'Telegram is having internal problems. Please try again later';
 }
 export class RpcConnectFailed extends InternalServerError {
-  override id: string = 'RPC_CONNECT_FAILED';
-  override message: string = 'Telegram is having internal problems. Please try again later';
+  override id = 'RPC_CONNECT_FAILED';
+  override message = 'Telegram is having internal problems. Please try again later';
 }
 export class RpcMcgetFail extends InternalServerError {
-  override id: string = 'RPC_MCGET_FAIL';
-  override message: string = 'Telegram is having internal problems. Please try again later';
+  override id = 'RPC_MCGET_FAIL';
+  override message = 'Telegram is having internal problems. Please try again later';
 }
 export class SendMediaInvalid extends InternalServerError {
-  override id: string = 'SEND_MEDIA_INVALID';
-  override message: string = 'The specified media is invalid.';
+  override id = 'SEND_MEDIA_INVALID';
+  override message = 'The specified media is invalid.';
 }
 export class SignInFailed extends InternalServerError {
-  override id: string = 'SIGN_IN_FAILED';
-  override message: string = 'Failure while signing in.';
+  override id = 'SIGN_IN_FAILED';
+  override message = 'Failure while signing in.';
 }
 export class StorageCheckFailed extends InternalServerError {
-  override id: string = 'STORAGE_CHECK_FAILED';
-  override message: string =
+  override id = 'STORAGE_CHECK_FAILED';
+  override message =
     'Server storage check failed due to Telegram having internal problems. Please try again later';
 }
 export class StoreInvalidScalarType extends InternalServerError {
-  override id: string = 'STORE_INVALID_SCALAR_TYPE';
-  override message: string = 'Telegram is having internal problems. Please try again later';
+  override id = 'STORE_INVALID_SCALAR_TYPE';
+  override message = 'Telegram is having internal problems. Please try again later';
 }
 export class TranslateReqFailed extends InternalServerError {
-  override id: string = 'TRANSLATE_REQ_FAILED';
-  override message: string = 'Translation failed, please try again later.';
+  override id = 'TRANSLATE_REQ_FAILED';
+  override message = 'Translation failed, please try again later.';
 }
 export class TranslationTimeout extends InternalServerError {
-  override id: string = 'TRANSLATION_TIMEOUT';
-  override message: string = 'A timeout occurred while translating the specified text.';
+  override id = 'TRANSLATION_TIMEOUT';
+  override message = 'A timeout occurred while translating the specified text.';
 }
 export class UnknownMethod extends InternalServerError {
-  override id: string = 'UNKNOWN_METHOD';
-  override message: string = 'The method you tried to call cannot be called on non-CDN DCs';
+  override id = 'UNKNOWN_METHOD';
+  override message = 'The method you tried to call cannot be called on non-CDN DCs';
 }
 export class UploadNoVolume extends InternalServerError {
-  override id: string = 'UPLOAD_NO_VOLUME';
-  override message: string = 'Telegram is having internal problems. Please try again later';
+  override id = 'UPLOAD_NO_VOLUME';
+  override message = 'Telegram is having internal problems. Please try again later';
 }
 export class VolumeLocNotFound extends InternalServerError {
-  override id: string = 'VOLUME_LOC_NOT_FOUND';
-  override message: string = 'Telegram is having internal problems. Please try again later';
+  override id = 'VOLUME_LOC_NOT_FOUND';
+  override message = 'Telegram is having internal problems. Please try again later';
 }
 export class VolumeMoveInvalid extends InternalServerError {
-  override id: string = 'VOLUME_MOVE_INVALID';
-  override message: string = '';
+  override id = 'VOLUME_MOVE_INVALID';
+  override message = '';
 }
 export class WorkerBusyTooLongRetry extends InternalServerError {
-  override id: string = 'WORKER_BUSY_TOO_LONG_RETRY';
-  override message: string =
+  override id = 'WORKER_BUSY_TOO_LONG_RETRY';
+  override message =
     'Server workers are too busy right now due to Telegram having internal problems. Please try again later';
 }
 export class WpIdGenerateFailed extends InternalServerError {
-  override id: string = 'WP_ID_GENERATE_FAILED';
-  override message: string = 'Telegram is having internal problems. Please try again later';
+  override id = 'WP_ID_GENERATE_FAILED';
+  override message = 'Telegram is having internal problems. Please try again later';
 }

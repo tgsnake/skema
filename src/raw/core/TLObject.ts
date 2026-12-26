@@ -1,20 +1,19 @@
 /**
- * tgsnake - Telegram MTProto library for javascript or typescript.
- * Copyright (C) 2026 tgsnake <https://github.com/tgsnake>
+ * Tgsnake - Telegram MTProto library for javascript or typescript. Copyright (C) 2026 tgsnake
+ * [https://github.com/tgsnake](https://github.com/tgsnake)
  *
  * THIS FILE IS PART OF TGSNAKE
  *
- * tgsnake is a free software: you can redistribute it and/or modify
- * it under the terms of the MIT License as published.
+ * Tgsnake is a free software: you can redistribute it and/or modify it under the terms of the MIT
+ * License as published.
  */
 
-import { AllTLObject } from '../class/All.js';
-import { BytesIO, Buffer, inspect } from '../../deps.js';
+import type { BytesIO } from '../../deps.js';
+import { Buffer, inspect } from '../../deps.js';
 import { Logger } from '../../Logger.js';
+import { AllTLObject } from '../class/All.js';
 
-interface RawIndexSignature {
-  [key: string]: any;
-}
+type RawIndexSignature = Record<string, any>;
 interface PrimitiveIndexSignature {
   Int: any;
   Long: any;
@@ -31,9 +30,9 @@ interface PrimitiveIndexSignature {
   [key: string]: any;
 }
 
-let Raw: any = null;
-let Primitive: any = null;
-let coreClasses: { Message?: any; GzipPacked?: any; MsgContainer?: any } = {};
+let Raw: any = null,
+  Primitive: any = null;
+const coreClasses: { Message?: any; GzipPacked?: any; MsgContainer?: any } = {};
 
 /**
  * Explicitly sets or pre-populates the Raw namespace module for TLObject constructor dispatch.
@@ -75,9 +74,10 @@ async function getModule(name: string): Promise<any> {
  * Base abstract class for all Type Language (TL) schema objects within the MTProto protocol.
  *
  * @remarks
- * In the Telegram MTProto protocol, messages and API payloads are defined in a custom ID-based schema language
- * called Type Language (TL). `TLObject` is the root class providing fundamental binary serialization (`write`)
- * and deserialization (`read`) interfaces, alongside custom console print formatters and standard JSON serializers.
+ *   In the Telegram MTProto protocol, messages and API payloads are defined in a custom ID-based
+ *   schema language called Type Language (TL). `TLObject` is the root class providing fundamental
+ *   binary serialization (`write`) and deserialization (`read`) interfaces, alongside custom
+ *   console print formatters and standard JSON serializers.
  */
 export class TLObject {
   /**
@@ -85,37 +85,27 @@ export class TLObject {
    *
    * @internal
    */
-  _slots!: Array<string>;
+  _slots!: string[];
 
   /**
-   * A dynamic reference to the current subclass constructor.
-   * Enables late static binding for instance methods to access static helper operations.
+   * A dynamic reference to the current subclass constructor. Enables late static binding for
+   * instance methods to access static helper operations.
    */
-  cls: any = <typeof TLObject>this.constructor;
+  cls: any = this.constructor as typeof TLObject;
 
-  /**
-   * The unique 32-bit integer identifier (CRC32 checksum) of this TL constructor.
-   */
+  /** The unique 32-bit integer identifier (CRC32 checksum) of this TL constructor. */
   constructorId!: number;
 
-  /**
-   * The unique 32-bit integer identifier of the parent/abstract type this TL subclass represents.
-   */
+  /** The unique 32-bit integer identifier of the parent/abstract type this TL subclass represents. */
   subclassOfId!: number;
 
-  /**
-   * The canonical string name of this class representation.
-   */
+  /** The canonical string name of this class representation. */
   className!: string;
 
-  /**
-   * The underlying classification type (e.g. `request`, `constructor`, `function`).
-   */
+  /** The underlying classification type (e.g. `request`, `constructor`, `function`). */
   classType!: string;
 
-  /**
-   * Constructs a new TLObject instance, initializing slots and late-bound constructors.
-   */
+  /** Constructs a new TLObject instance, initializing slots and late-bound constructors. */
   constructor() {
     this._slots = [];
     this.constructorId = this.cls.ID ?? 0;
@@ -126,15 +116,16 @@ export class TLObject {
    * Reads and deserializes a generic TLObject from a binary stream.
    *
    * @remarks
-   * This method first reads the leading 32-bit little-endian integer from the stream, which is
-   * treated as the unique `constructorId` (or Class ID). It resolves the constructor class dynamically
-   * from the global TL object map (`AllTLObject`) and delegates parsing to the subclass's static `read` method.
-   *
+   *   This method first reads the leading 32-bit little-endian integer from the stream, which is
+   *   treated as the unique `constructorId` (or Class ID). It resolves the constructor class
+   *   dynamically from the global TL object map (`AllTLObject`) and delegates parsing to the
+   *   subclass's static `read` method.
    * @param data - The `BytesIO` buffer stream containing the serialized TLObject.
-   * @param args - Additional arguments passed down to the resolved subclass's static read implementation.
+   * @param args - Additional arguments passed down to the resolved subclass's static read
+   *   implementation.
    * @returns A promise resolving to the parsed class instance.
    */
-  static async read(data: BytesIO, ...args: Array<any>): Promise<any> {
+  static async read(data: BytesIO, ...args: any[]): Promise<any> {
     const id = data.readUInt32LE(4);
     Logger.debug(
       `[1.raw.core.TLObject] Reading TLObject with id: ${id.toString(16)} (${AllTLObject[id as unknown as keyof typeof AllTLObject]})`,
@@ -147,13 +138,12 @@ export class TLObject {
    * Serializes constructor arguments into a raw binary buffer.
    *
    * @remarks
-   * This base implementation acts as an abstract stub returning an empty Buffer. Subclasses override
-   * this static method to handle specific binary serialization layouts.
-   *
+   *   This base implementation acts as an abstract stub returning an empty Buffer. Subclasses
+   *   override this static method to handle specific binary serialization layouts.
    * @param _args - Arguments to be serialized.
    * @returns An empty `Buffer` of size 0.
    */
-  static write(..._args: Array<any>): Buffer {
+  static write(..._args: any[]): Buffer {
     return Buffer.alloc(0);
   }
 
@@ -164,7 +154,7 @@ export class TLObject {
    * @param args - Additional arguments passed down to the read parser.
    * @returns A promise resolving to the parsed instance.
    */
-  read(data: BytesIO, ...args: Array<any>): Promise<any> {
+  read(data: BytesIO, ...args: any[]): Promise<any> {
     return this.cls.read(data, ...args);
   }
 
@@ -174,26 +164,28 @@ export class TLObject {
    * @param args - Arguments passed down to the writer.
    * @returns A Buffer containing the serialized representation of this object.
    */
-  write(...args: Array<any>): Buffer {
+  write(...args: any[]): Buffer {
     return this.cls.write(...args);
   }
 
   /**
-   * Custom inspect handler for Node.js console output (`util.inspect`).
-   * Omits private properties (prefixed with `_`) and structural metadata to keep console outputs clean.
+   * Custom inspect handler for Node.js console output (`util.inspect`). Omits private properties
+   * (prefixed with `_`) and structural metadata to keep console outputs clean.
    *
    * @ignore
    * @returns An object containing enumerable public properties to display.
    */
-  [Symbol.for('nodejs.util.inspect.custom')](): { [key: string]: any } {
-    const toPrint: { [key: string]: any } = {
-      _: this.className,
-    };
-    const ignore = ['slots', 'className', 'constructorId', 'subclassOfId', 'classType', 'cls'];
+  [Symbol.for('nodejs.util.inspect.custom')](): Record<string, any> {
+    const toPrint: Record<string, any> = {
+        _: this.className,
+      },
+      ignore = new Set(['slots', 'className', 'constructorId', 'subclassOfId', 'classType', 'cls']);
     for (const key in this) {
-      if (Object.prototype.hasOwnProperty.call(this, key)) {
+      if (Object.hasOwn(this, key)) {
         const value = this[key];
-        if (ignore.includes(key)) continue;
+        if (ignore.has(key)) {
+          continue;
+        }
         if (!key.startsWith('_') && value !== undefined && value !== null) {
           toPrint[key] = value;
         }
@@ -203,14 +195,13 @@ export class TLObject {
   }
 
   /**
-   * Custom inspect handler for Deno runtime terminal output (`Deno.inspect`).
-   * Wraps the Node.js inspect output and enables terminal colors.
+   * Custom inspect handler for Deno runtime terminal output (`Deno.inspect`). Wraps the Node.js
+   * inspect output and enables terminal colors.
    *
    * @ignore
    * @returns The colorized, formatted representation of the TLObject.
    */
   [Symbol.for('Deno.customInspect')](): string {
-    // @ts-ignore: deno compatibility
     return String(inspect(this[Symbol.for('nodejs.util.inspect.custom')](), { colors: true }));
   }
 
@@ -218,20 +209,21 @@ export class TLObject {
    * Serializes the TLObject instance to a clean JSON-compatible representation.
    *
    * @remarks
-   * Correctly stringifies extremely large fields (e.g. bigints) that are normally not
-   * serializable in standard `JSON.stringify` calls.
-   *
+   *   Correctly stringifies extremely large fields (e.g. bigints) that are normally not
+   *   serializable in standard `JSON.stringify` calls.
    * @returns A plain object containing class attributes and values.
    */
-  toJSON(): { [key: string]: any } {
-    const toPrint: { [key: string]: any } = {
-      _: this.className,
-    };
-    const ignore = ['slots', 'className', 'constructorId', 'subclassOfId', 'classType', 'cls'];
+  toJSON(): Record<string, any> {
+    const toPrint: Record<string, any> = {
+        _: this.className,
+      },
+      ignore = new Set(['slots', 'className', 'constructorId', 'subclassOfId', 'classType', 'cls']);
     for (const key in this) {
-      if (Object.prototype.hasOwnProperty.call(this, key)) {
+      if (Object.hasOwn(this, key)) {
         const value = this[key];
-        if (ignore.includes(key)) continue;
+        if (ignore.has(key)) {
+          continue;
+        }
         if (!key.startsWith('_') && value !== undefined && value !== null) {
           if (typeof value === 'bigint') {
             toPrint[key] = String(value);
