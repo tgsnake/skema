@@ -91,7 +91,7 @@ decryptedMessage#91cc4674 flags:# no_webpage:flags.1?true silent:flags.5?true ra
 
 ===101===
 messageEntityUnderline#9c4e7e8b offset:int length:int = MessageEntity;
-essageEntityStrike#bf0693d4 offset:int length:int = MessageEntity;
+messageEntityStrike#bf0693d4 offset:int length:int = MessageEntity;
 messageEntityBlockquote#20df5d0 offset:int length:int = MessageEntity;
 
 ===143===
@@ -100,3 +100,14 @@ decryptedMessageMediaDocument#6abd9782 thumb:bytes thumb_w:int thumb_h:int mime_
 ===144===
 messageEntitySpoiler#32ca960f offset:int length:int = MessageEntity;
 messageEntityCustomEmoji#c8cf05f8 offset:int length:int document_id:long = MessageEntity;
+
+===216===
+jsonObjectValue#c0de1bd9 key:string value:JSONValue = JSONObjectValue;
+jsonNull#3f6d7b68 = JSONValue;
+jsonBool#c7345e6a value:Bool = JSONValue;
+jsonNumber#2be0dfa4 value:double = JSONValue;
+jsonString#b71e767a value:string = JSONValue;
+jsonArray#f7444763 value:Vector<JSONValue> = JSONValue;
+jsonObject#99c1d49d value:Vector<JSONObjectValue> = JSONValue;
+textWithEntities#751f3146 text:string entities:Vector<MessageEntity> = TextWithEntities;
+groupCallMessage#907ce88e random_id:long message:TextWithEntities = GroupCallMessage;
