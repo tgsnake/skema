@@ -118,7 +118,7 @@ lib
 test/**
 # src/raw/Raw.ts
 # src/raw/All.ts
-# src/errors/exceptions
+src/errors/exceptions
 browser/**
 src/raw/class/*
 !src/raw/class/index.ts

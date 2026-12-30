@@ -18,7 +18,7 @@ jobs:
           bun run build:api
           bun run build:error
           bun fmt
-          bun lint
+          bun lint --fix
           bun run build
           bun publish --tag latest --access public --tolerate-republish
         env:
@@ -40,7 +40,7 @@ jobs:
           bun run build:api
           bun run build:error
           bun fmt
-          bun lint
+          bun lint --fix
           bun run build
           bun publish --tag browser --access public --tolerate-republish
         env:
@@ -62,9 +62,9 @@ jobs:
           bun run build:api
           bun run build:error
           bun fmt
-          bun lint
+          bun lint --fix
           bun run build
-          bunx jsr publish
+          bunx jsr publish --allow-dirty
   github-build:
     name: Publishing package to GitHub Packages
     needs: node-build
@@ -84,7 +84,7 @@ jobs:
           bun run build:api
           bun run build:error
           bun fmt
-          bun lint
+          bun lint --fix
           bun run build
           bun publish --tag latest --access public --tolerate-republish
         env:

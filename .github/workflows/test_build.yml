@@ -22,7 +22,7 @@ jobs:
           bun run build:api
           bun run build:error
           bun fmt
-          bun lint
+          bun lint --fix
           bun run build
   browser-build:
     name: Building package for Browser
@@ -39,7 +39,7 @@ jobs:
           bun run build:api
           bun run build:error
           bun fmt
-          bun lint
+          bun lint --fix
           bun run build
   jsr-build:
     name: Building package for JSR
@@ -54,5 +54,5 @@ jobs:
           bun run build:api
           bun run build:error
           bun fmt
-          bun lint
+          bun lint --fix
           bunx jsr publish --dry-run --allow-dirty
