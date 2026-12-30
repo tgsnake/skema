@@ -18,7 +18,7 @@ jobs:
           bun run build:api
           bun run build:error
           bun fmt
-          bunt lint
+          bun lint
           bun run build
           bun publish --tag latest --access public --tolerate-republish
         env:
@@ -40,7 +40,7 @@ jobs:
           bun run build:api
           bun run build:error
           bun fmt
-          bunt lint
+          bun lint
           bun run build
           bun publish --tag browser --access public --tolerate-republish
         env:
@@ -62,7 +62,7 @@ jobs:
           bun run build:api
           bun run build:error
           bun fmt
-          bunt lint
+          bun lint
           bun run build
           bunx jsr publish
   github-build:
@@ -84,7 +84,7 @@ jobs:
           bun run build:api
           bun run build:error
           bun fmt
-          bunt lint
+          bun lint
           bun run build
           bun publish --tag latest --access public --tolerate-republish
         env:
