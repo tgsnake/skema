@@ -88,11 +88,11 @@ export class UpdateSecretChatMessage extends TLObject {
    * @param secretChat - The secret chat session manager used to decrypt the message bytes.
    * @returns A promise resolving to the decrypted `UpdateSecretChatMessage` instance.
    */
-  static async generate<T>(
+  static async generate(
     update: Raw.UpdateNewEncryptedMessage,
-    secretChat: T,
+    secretChat: TypeTGenerate,
   ): Promise<UpdateSecretChatMessage> {
-    const decrypted = await (secretChat as TypeTGenerate).decrypt(update.message);
+    const decrypted = await secretChat.decrypt(update.message);
     if (update.message instanceof Raw.EncryptedMessageService) {
       return new UpdateSecretChatMessage({
         message: new SecretChatMessageService({

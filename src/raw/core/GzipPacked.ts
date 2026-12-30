@@ -59,12 +59,16 @@ export class GzipPacked extends TLObject {
    * @returns A promise resolving to the decompressed `GzipPacked` instance wrapping the
    *   deserialized object.
    */
-  static override async read(data: BytesIO, ..._args: any[]): Promise<GzipPacked> {
+  static override async read(data: BytesIO, ..._args: unknown[]): Promise<TLObject> {
     const compressed = await Bytes.read(data),
       decompressed = gunzipSync(compressed, {
         maxOutputLength: GzipPacked.MAX_DECOMPRESSED_SIZE,
       });
-    return await TLObject.read(new BytesIO(decompressed));
+    const obj: unknown = await TLObject.read(new BytesIO(decompressed));
+    if (!(obj instanceof TLObject)) {
+      throw new Error('Expected TLObject payload');
+    }
+    return obj;
   }
 
   /**
@@ -80,6 +84,6 @@ export class GzipPacked extends TLObject {
     const bytes = new BytesIO();
     bytes.write(Int.write(GzipPacked.ID, false));
     bytes.write(Bytes.write(gzipSync(this.packedData.write())));
-    return Buffer.from(bytes.buffer as unknown as Uint8Array);
+    return Buffer.from(bytes.buffer);
   }
 }

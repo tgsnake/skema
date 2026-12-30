@@ -159,5 +159,5 @@ export function bufferToBigint(buffer: Buffer, little = true, signed = false): b
   if (signed && Math.floor(bigint.toString(2).length / 8) >= length) {
     bigint -= bigIntPow(2n, BigInt(length * 8));
   }
-  return BigInt(bigint);
+  return bigint;
 }

@@ -8,8 +8,8 @@
  * License as published.
  */
 
-import type { BytesIO } from '../../../deps.js';
 import { Buffer } from '../../../deps.js';
+import type { BytesIO } from '../../../deps.js';
 import { bigintToBuffer, bufferToBigint, mod } from '../../../helpers.js';
 import { TLObject } from '../TLObject.js';
 
@@ -59,43 +59,45 @@ export class Bytes extends TLObject {
    * @param _args - Unused additional parameters.
    * @returns A promise resolving to the decoded Node.js Buffer.
    */
-  static override async read(data: BytesIO, ..._args: any[]): Promise<Buffer> {
+  static override read(data: BytesIO, ..._args: unknown[]): Promise<Buffer> {
     const lenPrefix = data.read(1);
     if (Buffer.byteLength(lenPrefix) !== 1) {
-      throw new Error('Unexpected EOF while reading Bytes length prefix');
+      return Promise.reject(new Error('Unexpected EOF while reading Bytes length prefix'));
     }
-    let length = (lenPrefix as unknown as Uint8Array)[0];
+    let [length] = new Uint8Array(lenPrefix);
     if (length <= 253) {
       const x = data.read(length);
       if (Buffer.byteLength(x) !== length) {
-        throw new Error(
-          `Unexpected EOF: expected ${length} bytes, received ${Buffer.byteLength(x)}`,
+        return Promise.reject(
+          new Error(`Unexpected EOF: expected ${length} bytes, received ${Buffer.byteLength(x)}`),
         );
       }
       const padding = mod(-(length + 1), 4),
         pad = data.read(padding);
       if (Buffer.byteLength(pad) !== padding) {
-        throw new Error(`Unexpected EOF while reading ${padding} padding bytes`);
+        return Promise.reject(new Error(`Unexpected EOF while reading ${padding} padding bytes`));
       }
-      return x;
+      return Promise.resolve(x);
     } else {
       const lenBuf = data.read(3);
       if (Buffer.byteLength(lenBuf) !== 3) {
-        throw new Error('Unexpected EOF while reading 3-byte extended Bytes length');
+        return Promise.reject(
+          new Error('Unexpected EOF while reading 3-byte extended Bytes length'),
+        );
       }
       length = Number(bufferToBigint(lenBuf));
       const x = data.read(length);
       if (Buffer.byteLength(x) !== length) {
-        throw new Error(
-          `Unexpected EOF: expected ${length} bytes, received ${Buffer.byteLength(x)}`,
+        return Promise.reject(
+          new Error(`Unexpected EOF: expected ${length} bytes, received ${Buffer.byteLength(x)}`),
         );
       }
       const padding = mod(-length, 4),
         pad = data.read(padding);
       if (Buffer.byteLength(pad) !== padding) {
-        throw new Error(`Unexpected EOF while reading ${padding} padding bytes`);
+        return Promise.reject(new Error(`Unexpected EOF while reading ${padding} padding bytes`));
       }
-      return x;
+      return Promise.resolve(x);
     }
   }
 }

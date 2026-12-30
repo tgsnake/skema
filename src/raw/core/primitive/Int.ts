@@ -8,8 +8,8 @@
  * License as published.
  */
 
-import type { BytesIO } from '../../../deps.js';
 import { Buffer } from '../../../deps.js';
+import type { BytesIO } from '../../../deps.js';
 import { bufferToBigint as toBigint } from '../../../helpers.js';
 import { TLObject } from '../TLObject.js';
 
@@ -61,7 +61,7 @@ export class Int extends TLObject {
    * @param size - The exact number of bytes to read from the stream. Defaults to `Int.SIZE`.
    * @returns A promise resolving to the decoded number.
    */
-  static override async read(
+  static override read(
     data: BytesIO,
     signed = true,
     little = true,
@@ -69,15 +69,15 @@ export class Int extends TLObject {
   ): Promise<number> {
     if (signed) {
       if (little) {
-        return data.readInt32LE(size);
+        return Promise.resolve(data.readInt32LE(size));
       } else {
-        return data.readInt32BE(size);
+        return Promise.resolve(data.readInt32BE(size));
       }
     } else {
       if (little) {
-        return data.readUInt32LE(size);
+        return Promise.resolve(data.readUInt32LE(size));
       } else {
-        return data.readUInt32BE(size);
+        return Promise.resolve(data.readUInt32BE(size));
       }
     }
   }
@@ -107,7 +107,7 @@ export class Long extends TLObject {
    * @param size - The exact number of bytes to read from the stream. Defaults to `Long.SIZE`.
    * @returns A promise resolving to the decoded native `bigint`.
    */
-  static override async read(
+  static override read(
     data: BytesIO,
     signed = true,
     little = true,
@@ -115,15 +115,15 @@ export class Long extends TLObject {
   ): Promise<bigint> {
     if (signed) {
       if (little) {
-        return data.readBigInt64LE(size);
+        return Promise.resolve(data.readBigInt64LE(size));
       } else {
-        return data.readBigInt64BE(size);
+        return Promise.resolve(data.readBigInt64BE(size));
       }
     } else {
       if (little) {
-        return data.readBigUInt64LE(size);
+        return Promise.resolve(data.readBigUInt64LE(size));
       } else {
-        return data.readBigUInt64BE(size);
+        return Promise.resolve(data.readBigUInt64BE(size));
       }
     }
   }
@@ -142,15 +142,15 @@ export class Long extends TLObject {
     const buffer = Buffer.alloc(Long.SIZE);
     if (signed) {
       if (little) {
-        buffer.writeBigInt64LE(BigInt(value));
+        buffer.writeBigInt64LE(value);
       } else {
-        buffer.writeBigInt64BE(BigInt(value));
+        buffer.writeBigInt64BE(value);
       }
     } else {
       if (little) {
-        buffer.writeBigUInt64LE(BigInt(value));
+        buffer.writeBigUInt64LE(value);
       } else {
-        buffer.writeBigUInt64BE(BigInt(value));
+        buffer.writeBigUInt64BE(value);
       }
     }
     return buffer;
@@ -180,13 +180,13 @@ export class Int128 extends Long {
    * @param size - The exact number of bytes to read from the stream. Defaults to `Int128.SIZE`.
    * @returns A promise resolving to the decoded native `bigint`.
    */
-  static override async read(
+  static override read(
     data: BytesIO,
     signed = true,
     little = true,
     size: number = Int128.SIZE,
   ): Promise<bigint> {
-    return toBigint(data.read(size), little, signed);
+    return Promise.resolve(toBigint(data.read(size), little, signed));
   }
 
   /**

@@ -8,8 +8,8 @@
  * License as published.
  */
 
-import type { BytesIO } from '../../../deps.js';
 import { Buffer } from '../../../deps.js';
+import type { BytesIO } from '../../../deps.js';
 import { TLObject } from '../TLObject.js';
 
 /**
@@ -43,8 +43,8 @@ export class BoolFalse extends TLObject {
    * @param _arg - Unused arguments.
    * @returns A promise resolving to `false`.
    */
-  static override async read(_data: BytesIO, ..._arg: any[]): Promise<boolean> {
-    return BoolFalse.value;
+  static override read(_data: BytesIO, ..._arg: unknown[]): Promise<boolean> {
+    return Promise.resolve(BoolFalse.value);
   }
 }
 
@@ -79,8 +79,8 @@ export class BoolTrue extends BoolFalse {
    * @param _arg - Unused arguments.
    * @returns A promise resolving to `true`.
    */
-  static override async read(_data: BytesIO, ..._arg: any[]): Promise<boolean> {
-    return BoolTrue.value;
+  static override read(_data: BytesIO, ..._arg: unknown[]): Promise<boolean> {
+    return Promise.resolve(BoolTrue.value);
   }
 }
 
@@ -121,7 +121,7 @@ export class Bool extends TLObject {
    * @param _arg - Unused arguments.
    * @returns A promise resolving to the decoded boolean value.
    */
-  static override async read(data: BytesIO, ..._arg: any[]): Promise<boolean> {
-    return data.readUInt32LE(4) === BoolTrue.ID;
+  static override read(data: BytesIO, ..._arg: unknown[]): Promise<boolean> {
+    return Promise.resolve(data.readUInt32LE(4) === BoolTrue.ID);
   }
 }

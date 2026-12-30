@@ -34,22 +34,13 @@ export class BaseError extends Error {
   description?: string;
 
   /**
-   * Constructs a new instance of the BaseError class.
-   *
-   * @param message - An optional brief message describing the error.
-   */
-  constructor(message?: string) {
-    super(message);
-  }
-
-  /**
    * Custom inspect handler for Node.js console output (`util.inspect`). Omits private properties
    * (prefixed with `_`) to keep debug prints clean.
    *
    * @ignore
    * @returns An object containing enumerable public properties to display.
    */
-  [Symbol.for('nodejs.util.inspect.custom')](): Record<string, unknown> {
+  protected _toInspectObject(): Record<string, unknown> {
     const toPrint: Record<string, unknown> = {
       _: this.constructor.name,
     };
@@ -67,6 +58,10 @@ export class BaseError extends Error {
     return toPrint;
   }
 
+  [Symbol.for('nodejs.util.inspect.custom')](): Record<string, unknown> {
+    return this._toInspectObject();
+  }
+
   /**
    * Custom inspect handler for Deno runtime terminal output (`Deno.inspect`). Wraps the Node.js
    * inspect output and enables terminal colors.
@@ -75,7 +70,7 @@ export class BaseError extends Error {
    * @returns The colorized, formatted representation of the error.
    */
   [Symbol.for('Deno.customInspect')](): string {
-    return String(inspect(this[Symbol.for('nodejs.util.inspect.custom')](), { colors: true }));
+    return inspect(this._toInspectObject(), { colors: true });
   }
 
   /**

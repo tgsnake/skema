@@ -8,42 +8,48 @@
  * License as published.
  */
 
-import type { BytesIO } from '../../deps.js';
 import { Buffer, inspect } from '../../deps.js';
+import type { BytesIO } from '../../deps.js';
 import { Logger } from '../../Logger.js';
 import { AllTLObject } from '../class/All.js';
 
-type RawIndexSignature = Record<string, any>;
-interface PrimitiveIndexSignature {
-  Int: any;
-  Long: any;
-  Int128: any;
-  Int256: any;
-  Bytes: any;
-  String: any;
-  Bool: any;
-  BoolFalse: any;
-  BoolTrue: any;
-  Vector: any;
-  Double: any;
-  Float: any;
-  [key: string]: any;
+interface TLReadableClass {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  read: (data: BytesIO, ...args: unknown[]) => Promise<any>;
+  write: (...args: unknown[]) => Buffer;
+  ID?: number;
 }
 
-let Raw: any = null,
-  Primitive: any = null;
-const coreClasses: { Message?: any; GzipPacked?: any; MsgContainer?: any } = {};
+type TLNamespace = Record<string, unknown>;
+
+let Raw: TLNamespace | undefined = undefined;
+let Primitive: Record<string, unknown> | undefined = undefined;
+const coreClasses: {
+  Message?: TLReadableClass;
+  GzipPacked?: TLReadableClass;
+  MsgContainer?: TLReadableClass;
+} = {};
 
 /**
  * Explicitly sets or pre-populates the Raw namespace module for TLObject constructor dispatch.
  *
  * @internal
  */
-export function setRaw(raw: any) {
+function setRaw(raw: TLNamespace) {
   Raw = raw;
 }
 
-async function getModule(name: string): Promise<any> {
+function isReadableClass(value: unknown): value is TLReadableClass {
+  return (
+    (typeof value === 'function' || (typeof value === 'object' && value !== null)) &&
+    'read' in value &&
+    typeof value.read === 'function' &&
+    'write' in value &&
+    typeof value.write === 'function'
+  );
+}
+
+async function getModule(name: string): Promise<TLReadableClass> {
   if (!name) {
     throw new Error("name of module can't be undefined");
   }
@@ -60,13 +66,26 @@ async function getModule(name: string): Promise<any> {
   } else if (name === 'MsgContainer') {
     return (coreClasses.MsgContainer ??= (await import('./MsgContainer.js')).MsgContainer);
   } else if (name.startsWith('Primitive')) {
-    return (Primitive as PrimitiveIndexSignature)[name.split('.')[1]];
+    const prim = Primitive[name.split('.')[1]];
+    if (!isReadableClass(prim)) {
+      throw new Error(`Primitive class not found: ${name}`);
+    }
+    return prim;
   } else {
     const split = name.split('.');
-    if (split.length == 3) {
-      return (Raw as RawIndexSignature)[split[1]][split[2]];
+    let target: unknown = undefined;
+    if (split.length === 3) {
+      const ns = Raw[split[1]];
+      if (typeof ns === 'object' && ns !== null) {
+        target = Reflect.get(ns, split[2]);
+      }
+    } else {
+      target = Raw[split[1]];
     }
-    return (Raw as RawIndexSignature)[split[1]];
+    if (!isReadableClass(target)) {
+      throw new Error(`TLObject class not found: ${name}`);
+    }
+    return target;
   }
 }
 
@@ -91,7 +110,8 @@ export class TLObject {
    * A dynamic reference to the current subclass constructor. Enables late static binding for
    * instance methods to access static helper operations.
    */
-  cls: any = this.constructor as typeof TLObject;
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  cls: TLReadableClass = this.constructor as unknown as TLReadableClass;
 
   /** The unique 32-bit integer identifier (CRC32 checksum) of this TL constructor. */
   constructorId!: number;
@@ -125,12 +145,14 @@ export class TLObject {
    *   implementation.
    * @returns A promise resolving to the parsed class instance.
    */
-  static async read(data: BytesIO, ...args: any[]): Promise<any> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  static async read(data: BytesIO, ...args: unknown[]): Promise<any> {
     const id = data.readUInt32LE(4);
+    const tlMap = AllTLObject as Record<number, string>;
     Logger.debug(
-      `[1.raw.core.TLObject] Reading TLObject with id: ${id.toString(16)} (${AllTLObject[id as unknown as keyof typeof AllTLObject]})`,
+      `[1.raw.core.TLObject] Reading TLObject with id: ${id.toString(16)} (${tlMap[id]})`,
     );
-    const _class = await getModule(AllTLObject[id as unknown as keyof typeof AllTLObject]);
+    const _class = await getModule(tlMap[id]);
     return await _class.read(data, ...args);
   }
 
@@ -143,7 +165,7 @@ export class TLObject {
    * @param _args - Arguments to be serialized.
    * @returns An empty `Buffer` of size 0.
    */
-  static write(..._args: any[]): Buffer {
+  static write(..._args: unknown[]): Buffer {
     return Buffer.alloc(0);
   }
 
@@ -154,7 +176,8 @@ export class TLObject {
    * @param args - Additional arguments passed down to the read parser.
    * @returns A promise resolving to the parsed instance.
    */
-  read(data: BytesIO, ...args: any[]): Promise<any> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  read(data: BytesIO, ...args: unknown[]): Promise<any> {
     return this.cls.read(data, ...args);
   }
 
@@ -164,19 +187,18 @@ export class TLObject {
    * @param args - Arguments passed down to the writer.
    * @returns A Buffer containing the serialized representation of this object.
    */
-  write(...args: any[]): Buffer {
+  write(...args: unknown[]): Buffer {
     return this.cls.write(...args);
   }
 
   /**
-   * Custom inspect handler for Node.js console output (`util.inspect`). Omits private properties
-   * (prefixed with `_`) and structural metadata to keep console outputs clean.
+   * Builds the plain object representation used by custom inspect handlers.
    *
    * @ignore
    * @returns An object containing enumerable public properties to display.
    */
-  [Symbol.for('nodejs.util.inspect.custom')](): Record<string, any> {
-    const toPrint: Record<string, any> = {
+  protected _toInspectObject(): Record<string, unknown> {
+    const toPrint: Record<string, unknown> = {
         _: this.className,
       },
       ignore = new Set(['slots', 'className', 'constructorId', 'subclassOfId', 'classType', 'cls']);
@@ -195,6 +217,17 @@ export class TLObject {
   }
 
   /**
+   * Custom inspect handler for Node.js console output (`util.inspect`). Omits private properties
+   * (prefixed with `_`) and structural metadata to keep console outputs clean.
+   *
+   * @ignore
+   * @returns An object containing enumerable public properties to display.
+   */
+  [Symbol.for('nodejs.util.inspect.custom')](): Record<string, unknown> {
+    return this._toInspectObject();
+  }
+
+  /**
    * Custom inspect handler for Deno runtime terminal output (`Deno.inspect`). Wraps the Node.js
    * inspect output and enables terminal colors.
    *
@@ -202,7 +235,7 @@ export class TLObject {
    * @returns The colorized, formatted representation of the TLObject.
    */
   [Symbol.for('Deno.customInspect')](): string {
-    return String(inspect(this[Symbol.for('nodejs.util.inspect.custom')](), { colors: true }));
+    return inspect(this._toInspectObject(), { colors: true });
   }
 
   /**
@@ -213,8 +246,8 @@ export class TLObject {
    *   serializable in standard `JSON.stringify` calls.
    * @returns A plain object containing class attributes and values.
    */
-  toJSON(): Record<string, any> {
-    const toPrint: Record<string, any> = {
+  toJSON(): Record<string, unknown> {
+    const toPrint: Record<string, unknown> = {
         _: this.className,
       },
       ignore = new Set(['slots', 'className', 'constructorId', 'subclassOfId', 'classType', 'cls']);
@@ -228,7 +261,7 @@ export class TLObject {
           if (typeof value === 'bigint') {
             toPrint[key] = String(value);
           } else if (Array.isArray(value)) {
-            toPrint[key] = value.map((v) => (typeof v === 'bigint' ? String(v) : v));
+            toPrint[key] = value.map((v: unknown) => (typeof v === 'bigint' ? String(v) : v));
           } else {
             toPrint[key] = value;
           }
@@ -247,3 +280,5 @@ export class TLObject {
     return `[constructor of ${this.className}] ${JSON.stringify(this, null, 2)}`;
   }
 }
+
+export { setRaw };

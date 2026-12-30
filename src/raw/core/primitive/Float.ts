@@ -8,8 +8,8 @@
  * License as published.
  */
 
-import type { BytesIO } from '../../../deps.js';
 import { Buffer } from '../../../deps.js';
+import type { BytesIO } from '../../../deps.js';
 import { TLObject } from '../TLObject.js';
 
 /**
@@ -47,10 +47,10 @@ export class Float extends TLObject {
    *   big-endian. Defaults to `true`.
    * @returns A promise resolving to the decoded number value.
    */
-  static override async read(data: BytesIO, little = true): Promise<number> {
+  static override read(data: BytesIO, little = true): Promise<number> {
     if (little) {
-      return data.readFloatLE();
+      return Promise.resolve(data.readFloatLE());
     }
-    return data.readFloatBE();
+    return Promise.resolve(data.readFloatBE());
   }
 }

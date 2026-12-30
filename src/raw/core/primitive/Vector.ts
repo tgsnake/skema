@@ -33,18 +33,20 @@ export class Vector extends TLObject {
    *   method.
    * @returns A Buffer containing the boxed vector bytes.
    */
-  static override write(value: any[], tl?: any): Buffer {
+  static override write<T = unknown>(value: T[], tl?: { write: (value: T) => Buffer }): Buffer {
     const bytes = new BytesIO();
     bytes.write(Int.write(Vector.ID, false));
     bytes.write(Int.write(value.length));
     for (const i of value) {
       if (tl) {
         bytes.write(tl.write(i));
-      } else {
+      } else if (i instanceof TLObject) {
         bytes.write(i.write());
+      } else {
+        throw new Error('Vector element must be a TLObject when no type writer is provided');
       }
     }
-    return Buffer.from(bytes.buffer as unknown as Uint8Array);
+    return Buffer.from(bytes.buffer);
   }
 
   /**
@@ -55,6 +57,7 @@ export class Vector extends TLObject {
    * @param size - The precalculated byte size of a single element.
    * @returns A promise resolving to the parsed element.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   static async readBare(data: BytesIO, size: number): Promise<any> {
     if (size === 4) {
       return await Int.read(data);
@@ -77,8 +80,13 @@ export class Vector extends TLObject {
    *   method.
    * @returns A promise resolving to an array of parsed elements.
    */
-  static override async read(data: BytesIO, tl?: any): Promise<any[]> {
-    const results: any[] = [],
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  static override async read(
+    data: BytesIO,
+    tl?: { read: (data: BytesIO) => Promise<any> },
+  ): Promise<any[]> {
+    /* eslint-enable @typescript-eslint/no-explicit-any */
+    const results: unknown[] = [],
       count = await Int.read(data);
     if (count < 0) {
       throw new Error(`Vector count cannot be negative: ${count}`);

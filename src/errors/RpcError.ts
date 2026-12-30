@@ -13,45 +13,29 @@ import { Logger } from '../Logger.js';
 import type { Raw, TLObject } from '../raw/index.js';
 import { Exceptions } from './exceptions/All.js';
 
-interface ExceptionModuleIndexSignature {
-  SeeOther: any;
-  BadRequest: any;
-  Unauthorized: any;
-  Forbidden: any;
-  NotAcceptable: any;
-  Flood: any;
-  InternalServerError: any;
-  ServiceUnavailable: any;
-  [key: string]: Record<string, typeof RPCError>;
-}
+type ExceptionNamespace = Record<string, typeof RPCError>;
+type ExceptionModuleMap = Record<string, unknown>;
 
-let allExceptions: any = null;
+let allExceptions: ExceptionModuleMap | undefined = undefined;
 
 /**
  * Explicitly sets or pre-populates the Exceptions module for RPCError constructor dispatch.
  *
  * @internal
  */
-export function setExceptions(exceptions: any) {
+function setExceptions(exceptions: ExceptionModuleMap) {
   allExceptions = exceptions;
 }
 
-async function getModule(name: string): Promise<any> {
+async function getModule(name: string): Promise<typeof RPCError> {
   const [namespace, mod] = name.split('.');
   if (!allExceptions) {
     allExceptions = await import('./exceptions/index.js');
   }
-  if (
-    (allExceptions as unknown as ExceptionModuleIndexSignature)[
-      namespace as unknown as keyof ExceptionModuleIndexSignature
-    ] &&
-    (allExceptions as unknown as ExceptionModuleIndexSignature)[
-      namespace as unknown as keyof ExceptionModuleIndexSignature
-    ][mod]
-  ) {
-    return (allExceptions as unknown as ExceptionModuleIndexSignature)[
-      namespace as unknown as keyof ExceptionModuleIndexSignature
-    ][mod];
+  const ns = allExceptions[namespace];
+  if (typeof ns === 'object' && ns !== null && mod in ns) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+    return (ns as ExceptionNamespace)[mod];
   }
   return UnknownError;
 }
@@ -173,30 +157,30 @@ export class RPCError extends Error {
       throw new UnknownError(`[${code} ${message}]`, name, true, isSigned);
     }
     let id = message.replace(/_\d+/gm, '_X');
-    const regexMatch = message.match(/_(\d+)/gm);
+    const regexMatch = message.match(/_(?<value>\d+)/gm);
     let value = '';
     if (regexMatch) {
       value = regexMatch[0].split('_').join('');
     }
-    if (!(id in Exceptions[code as keyof typeof Exceptions])) {
+    const exceptionsMap = Exceptions as Record<number, Record<string, string>>;
+    const codeExceptions = exceptionsMap[code];
+    if (!(id in codeExceptions)) {
       // Try to replace the last word with asterisk (*)
       // Example: FILE_REFERENCE_*
       const parts = id.split('_');
       parts.splice(-1, 1, '*');
       id = parts.join('_');
-      if (!(id in Exceptions[code as keyof typeof Exceptions])) {
-        const modules = await getModule(Exceptions[code as keyof typeof Exceptions]._),
-          _module = new modules(value, name, true, isSigned);
+      if (!(id in codeExceptions)) {
+        const ErrorCtor = await getModule(codeExceptions._),
+          _module = new ErrorCtor(value, name, true, isSigned);
         _module.message = `[${code} ${message}]`;
         _module.id = message.replace(/_\d+/gm, '_X');
         _module._format();
         throw _module;
       }
     }
-    const modules = await getModule(
-        (Exceptions[code as keyof typeof Exceptions] as Record<string, string>)[id],
-      ),
-      _module = new modules(value, name, false, isSigned);
+    const ErrorCtor = await getModule(codeExceptions[id]),
+      _module = new ErrorCtor(value, name, false, isSigned);
     _module._format();
     throw _module;
   }
@@ -208,7 +192,7 @@ export class RPCError extends Error {
    * @ignore
    * @returns An object containing enumerable public properties to display.
    */
-  [Symbol.for('nodejs.util.inspect.custom')](): Record<string, unknown> {
+  protected _toInspectObject(): Record<string, unknown> {
     const toPrint: Record<string, unknown> = {
       _: this.constructor.name,
     };
@@ -226,6 +210,10 @@ export class RPCError extends Error {
     return toPrint;
   }
 
+  [Symbol.for('nodejs.util.inspect.custom')](): Record<string, unknown> {
+    return this._toInspectObject();
+  }
+
   /**
    * Custom inspect handler for Deno runtime terminal output (`Deno.inspect`). Wraps the Node.js
    * inspect output and enables terminal colors.
@@ -234,7 +222,7 @@ export class RPCError extends Error {
    * @returns The colorized, formatted representation of the error.
    */
   [Symbol.for('Deno.customInspect')](): string {
-    return String(inspect(this[Symbol.for('nodejs.util.inspect.custom')](), { colors: true }));
+    return inspect(this._toInspectObject(), { colors: true });
   }
 
   /**
@@ -280,3 +268,5 @@ export class UnknownError extends RPCError {
   override code = 520;
   override name = 'Unknown Error';
 }
+
+export { setExceptions };

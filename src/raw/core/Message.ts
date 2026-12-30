@@ -82,12 +82,16 @@ export class Message extends TLObject {
    * @param _args - Unused additional parameters.
    * @returns A promise resolving to the deserialized `Message` instance.
    */
-  static override async read(data: BytesIO, ..._args: any[]): Promise<Message> {
+  static override async read(data: BytesIO, ..._args: unknown[]): Promise<Message> {
     const msgId = await Long.read(data),
       seqNo = await Int.read(data),
       length = await Int.read(data),
       body = data.read(length);
-    return new Message(await TLObject.read(new BytesIO(body)), msgId, seqNo, length);
+    const decoded: unknown = await TLObject.read(new BytesIO(body));
+    if (!(decoded instanceof TLObject)) {
+      throw new Error('Expected TLObject message body');
+    }
+    return new Message(decoded, msgId, seqNo, length);
   }
 
   /**
@@ -102,6 +106,6 @@ export class Message extends TLObject {
     bytes.write(Int.write(this.seqNo));
     bytes.write(Int.write(this.length));
     bytes.write(this.body.write());
-    return Buffer.from(bytes.buffer as unknown as Uint8Array);
+    return Buffer.from(bytes.buffer);
   }
 }

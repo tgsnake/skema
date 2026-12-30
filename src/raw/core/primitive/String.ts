@@ -8,8 +8,8 @@
  * License as published.
  */
 
-import type { BytesIO } from '../../../deps.js';
 import { Buffer } from '../../../deps.js';
+import type { BytesIO } from '../../../deps.js';
 import { TLObject } from '../TLObject.js';
 import { Bytes } from './Bytes.js';
 
@@ -39,7 +39,7 @@ export class String extends TLObject {
    * @param _args - Unused additional parameters.
    * @returns A promise resolving to the decoded native JavaScript string.
    */
-  static override async read(data: BytesIO, ..._args: any[]): Promise<string> {
+  static override async read(data: BytesIO, ..._args: unknown[]): Promise<string> {
     return (await Bytes.read(data)).toString('utf8');
   }
 }

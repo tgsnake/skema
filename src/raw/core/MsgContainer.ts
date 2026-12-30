@@ -52,7 +52,7 @@ export class MsgContainer extends TLObject {
    * @param _args - Unused additional parameters.
    * @returns A promise resolving to the deserialized `MsgContainer` instance.
    */
-  static override async read(data: BytesIO, ..._args: any[]): Promise<MsgContainer> {
+  static override async read(data: BytesIO, ..._args: unknown[]): Promise<MsgContainer> {
     const count = await Int.read(data),
       messages: Message[] = [];
     for (let i = 0; i < count; i++) {
@@ -74,6 +74,6 @@ export class MsgContainer extends TLObject {
     for (const message of this.messages) {
       bytes.write(message.write());
     }
-    return Buffer.from(bytes.buffer as unknown as Uint8Array);
+    return Buffer.from(bytes.buffer);
   }
 }

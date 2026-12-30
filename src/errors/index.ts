@@ -8,18 +8,11 @@
  * License as published.
  */
 
+import { BaseError } from './Base.js';
 import * as Exceptions from './exceptions/index.js';
 import { RPCError, setExceptions, UnknownError } from './RpcError.js';
 
 setExceptions(Exceptions);
-export { Exceptions };
-export * as ClientError from './Client.js';
-export * as WSError from './WebSocket.js';
-export * as SecretChatError from './SecretChat.js';
-export * as FileErrors from './File.js';
-export { RPCError, UnknownError };
-
-import { BaseError } from './Base.js';
 
 /**
  * Error thrown when a promise or task execution exceeds a specified timeout threshold.
@@ -204,4 +197,8 @@ export class CDNFileHashMismatch extends SecurityError {
   }
 }
 
-export { BaseError };
+export * as ClientError from './Client.js';
+export * as FileErrors from './File.js';
+export * as SecretChatError from './SecretChat.js';
+export * as WSError from './WebSocket.js';
+export { BaseError, Exceptions, RPCError, UnknownError };
